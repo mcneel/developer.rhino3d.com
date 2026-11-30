@@ -54,7 +54,7 @@ partial class Examples
       {
         var ccx_event = events[i];
         doc.Objects.AddPoint(ccx_event.PointA);
-        if (ccx_event.PointA.DistanceTo(ccx_event.PointB) > double.Epsilon)
+        if (ccx_event.PointA.DistanceTo(ccx_event.PointB) > intersection_tolerance)
         {
           doc.Objects.AddPoint(ccx_event.PointB);
           doc.Objects.AddLine(ccx_event.PointA, ccx_event.PointB);
@@ -97,7 +97,7 @@ def IntersectCurves():
     if not events: return
     for ccx_event in events:
         scriptcontext.doc.Objects.AddPoint(ccx_event.PointA)
-        if ccx_event.PointA.DistanceTo(ccx_event.PointB) > float.Epsilon:
+        if ccx_event.PointA.DistanceTo(ccx_event.PointB) > intersection_tolerance:
             scriptcontext.doc.Objects.AddPoint(ccx_event.PointB)
             scriptcontext.doc.Objects.AddLine(ccx_event.PointA, ccx_event.PointB)
     scriptcontext.doc.Views.Redraw()
