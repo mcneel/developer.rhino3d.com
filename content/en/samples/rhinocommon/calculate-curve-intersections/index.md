@@ -43,7 +43,7 @@ partial class Examples
       return Rhino.Commands.Result.Failure;
 
     // Calculate the intersection
-    const double intersection_tolerance = 0.001;
+    double intersection_tolerance = doc.ModelAbsoluteTolerance;
     const double overlap_tolerance = 0.0;
     var events = Rhino.Geometry.Intersect.Intersection.CurveCurve(curveA, curveB, intersection_tolerance, overlap_tolerance);
 
@@ -89,7 +89,7 @@ def IntersectCurves():
     if not curveA or not curveB: return
 
     # Calculate the intersection
-    intersection_tolerance = 0.001
+    intersection_tolerance = scriptcontext.doc.ModelAbsoluteTolerance
     overlap_tolerance = 0.0
     events = Rhino.Geometry.Intersect.Intersection.CurveCurve(curveA, curveB, intersection_tolerance, overlap_tolerance)
 
