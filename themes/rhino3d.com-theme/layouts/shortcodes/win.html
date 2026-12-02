@@ -1,1 +1,6 @@
+{{- /*
+  win.html — content shown everywhere except a Mac computer (the default); pair with {{< mac >}}.
+  See mac.html.
+*/ -}}
+{{- .Page.Store.Set "has_os_content" true -}}
 <span class="Rhino_Win">{{ .Inner | .Page.RenderString }}</span>

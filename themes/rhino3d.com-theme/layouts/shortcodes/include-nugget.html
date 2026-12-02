@@ -1,4 +1,21 @@
-{{- $src := path.Join .Page.File.Dir (.Get "src") -}}
+{{- /*
+  include-nugget.html — a {{< nugget >}} from another page, inline.
+
+    {{< include-nugget src="/features/inset/index.md" name="try-it" >}}
+
+  src:  path from the language's content folder, starting with "/" (required).
+        No relative "../" paths: they resolve differently on Windows and Linux,
+        so they work locally but come out empty on the live site.
+  name: the nugget to include (optional; without it, the whole page).
+
+  The nugget runs from its marker to the next nugget marker (or the end of the
+  page). Relative links and images in it (e.g. a bundled .3dm download) are
+  pointed at the source page's folder, so they still work here.
+*/ -}}
+{{- $src := .Get "src" -}}
+{{- if or (not (hasPrefix $src "/")) (in $src "..") -}}
+  {{- errorf `include-nugget: src must be a path like "/features/inset/index.md", got %q in %s` $src .Position -}}
+{{- end -}}
 {{- $name := .Get "name" -}}
 
 {{- with .Site.GetPage $src -}}
@@ -7,16 +24,13 @@
 {{- if $name -}}
 {{- $marker := printf `<span data-nugget="%s" style="display:none"></span>` $name -}}
 {{- $a := split $content $marker -}}
+{{- $content = "" -}}
 {{- if ge (len $a) 2 -}}
 {{- $after := index $a 1 -}}
 {{- $b := split $after `<span data-nugget="` -}}
-      {{- if ge (len $b) 2 -}}
-        {{- index $b 0 | safeHTML -}}
-      {{- else -}}
-        {{- $after | safeHTML -}}
-      {{- end -}}
+      {{- $content = index $b 0 -}}
     {{- end -}}
-  {{- else -}}
-    {{- $content -}}
   {{- end -}}
+{{- /* Relative src/href (not /…, #…, ?… or scheme:…) resolve from the source page's folder. */ -}}
+{{- replaceRE `(src|href)="([^"/#?:][^":]*)"` (printf `${1}="%s${2}"` .RelPermalink) $content | safeHTML -}}
 {{- end -}}

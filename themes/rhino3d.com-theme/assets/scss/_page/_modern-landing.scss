@@ -1,0 +1,383 @@
+// =====================================================
+// modern_style landing pages  (page_options.modern_hero = "landing")
+// =====================================================
+// Full-bleed photo hero (partials/modern-hero-landing.html) and the stacked
+// full-width bands of {{< landing-section >}}. Used by the Rhino 9 launch
+// page (content/en/9/_index.md). Tokens come from .modern-guide
+// (_modern-style.scss), which this file is imported after.
+
+// -----------------------------------------------------
+// Hero
+// -----------------------------------------------------
+.modern-hero-landing {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  // unquote: libsass would try to evaluate min() itself and choke on calc().
+  min-height: unquote("min(567px, calc(100vh - 68px))");
+  color: var(--rh-white);
+  background: var(--rh-gray-950);
+  // Own stacking context, so the photo and gradient (negative z-index) sit
+  // behind the content but in front of the header's background.
+  isolation: isolate;
+
+  // The photo is an <img>, not a CSS background: a url() in the inline style
+  // gets its quotes rewritten by the production proxy, which breaks the
+  // attribute (WWW-3574); a src="" survives it like any other image.
+  // --landing-hero-shift: [modern] hero_shift, set inline by the partial.
+  // Centered, then moved down by the shift; min() stops it at the image's top
+  // edge (0px), so a short crop never opens a gap above the image.
+  &__image {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center unquote("min(0px, calc(50% + var(--landing-hero-shift, 0px)))");
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(18, 18, 20, 0.15) 0%, rgba(15, 15, 17, 0.55) 55%, rgba(12, 12, 14, 0.92) 100%);
+  }
+
+  &__inner {
+    @extend %rh-inner;
+    width: 100%;
+    box-sizing: border-box;
+    padding-top: 96px;
+    padding-bottom: 56px;
+  }
+
+  // Photo credit ([modern] hero_credit): quiet, at the end of the button row,
+  // pushed to its right edge and centered on the buttons; wraps under them on
+  // narrow screens. Base look from .image-credit (_image-credit.scss).
+  &__credit.image-credit {
+    align-self: center;
+    margin: 0 0 0 auto;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.4); // same pill as card credits (_image-credit.scss)
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  &__eyebrow {
+    margin: 0 0 18px;
+    font-family: var(--rh-font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--rh-white);
+  }
+
+  &__title {
+    margin: 0 0 20px;
+    font-family: var(--rh-font-display);
+    font-weight: 900;
+    font-size: clamp(34px, 5vw, 58px);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+    color: var(--rh-white);
+  }
+
+  &__lead {
+    margin: 0 0 32px;
+    max-width: 56ch;
+    font-size: 17px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.82);
+    text-wrap: pretty; // no lone word on the last line
+  }
+
+  &__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 0;
+  }
+
+  // Same pill as {{< button primary="true" >}}, plus an outline variant that
+  // reads on the dark photo.
+  &__cta {
+    display: inline-block;
+    padding: 0.85em 1.6em;
+    border: 1px solid transparent;
+    border-radius: 2.5em;
+    font-family: var(--rh-font-body);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+
+    &--primary {
+      background: var(--rh-red-600);
+      color: var(--rh-white);
+
+      &:hover,
+      &:focus-visible { background: var(--rh-red-800); color: var(--rh-white); text-decoration: none; }
+    }
+
+    &--ghost {
+      border-color: rgba(255, 255, 255, 0.45);
+      color: var(--rh-white);
+
+      &:hover,
+      &:focus-visible {
+        border-color: rgba(255, 255, 255, 0.85);
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--rh-white);
+        text-decoration: none;
+      }
+    }
+
+    &:focus-visible { outline: 2px solid var(--rh-white); outline-offset: 2px; }
+  }
+
+  // News-ticker bar along the bottom edge: red label block + a list that
+  // scrolls right-to-left. The list is rendered twice and the track moves by
+  // one copy (-50%), so the loop is seamless.
+  &__ticker {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    background: rgba(12, 12, 14, 0.88);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    font-family: var(--rh-font-display);
+    font-size: 15px;
+    line-height: 1;
+    color: var(--rh-white);
+  }
+
+  &__ticker-label {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    flex: none;
+    // Lines the label text up with the hero content column; unquote() so
+    // libsass passes max()/calc() through instead of evaluating them.
+    padding: 14px 22px 14px unquote("max(40px, calc((100vw - 1180px) / 2 + 40px))");
+    background: var(--rh-red-600);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  &__ticker-viewport {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    // Soft fade where items slide in under the label.
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 32px);
+    mask-image: linear-gradient(90deg, transparent 0, #000 32px);
+  }
+
+  &__ticker-track {
+    display: flex;
+    width: max-content;
+    animation: modern-landing-ticker var(--ticker-duration, 60s) linear infinite;
+  }
+
+  // Pause to read (and to click): hover, or keyboard focus on one of its links.
+  &__ticker-viewport:hover &__ticker-track,
+  &__ticker-viewport:focus-within &__ticker-track { animation-play-state: paused; }
+
+  &__ticker-list {
+    display: flex;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      margin: 0;
+      padding: 14px 0;
+      font-weight: 700;
+      white-space: nowrap;
+
+      // Red dot separator before every item.
+      &::before {
+        content: "";
+        width: 3px;
+        height: 3px;
+        margin: 0 22px;
+        border-radius: 50%;
+        background: var(--rh-red-500);
+      }
+    }
+
+    // Items that are known commands link to their feature page.
+    a {
+      color: var(--rh-white);
+      text-decoration: none;
+      text-underline-offset: 3px;
+
+      &:hover,
+      &:focus-visible { color: var(--rh-white); text-decoration: underline; }
+      &:focus-visible { outline: 2px solid var(--rh-white); outline-offset: 3px; border-radius: 2px; }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__ticker-viewport { overflow-x: auto; }
+    &__ticker-track { animation: none; }
+  }
+
+  @media only screen and (max-width: 980px) {
+    &__ticker-label { padding-left: 24px; }
+  }
+
+  @media only screen and (max-width: 640px) {
+    &__inner { padding-top: 64px; padding-bottom: 40px; }
+    &__ticker { font-size: 14px; }
+    // Long labels ("New and improved in Rhino 9") wrap to two lines so the
+    // scrolling items keep most of the width.
+    &__ticker-label { padding: 8px 14px; max-width: 10em; font-size: 11px; line-height: 1.2; white-space: normal; }
+  }
+}
+
+@keyframes modern-landing-ticker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+// -----------------------------------------------------
+// Body: no centered column — each band constrains its own content.
+// -----------------------------------------------------
+.modern-guide__body.modern-guide__body--landing {
+  display: block;
+  max-width: none;
+  padding: 0;
+
+  > .modern-style { padding: 0; }
+}
+
+// -----------------------------------------------------
+// {{< landing-section >}}
+// -----------------------------------------------------
+.modern-style .landing-section {
+  &--white { background: var(--rh-white); }
+  &--gray  { background: var(--rh-gray-50); --rh-button-surface: var(--rh-white); }
+  &--dark  { background: var(--rh-gray-950); color: var(--rh-gray-100); }
+
+  // Same rhythm as the feature pages' alternating sections (_modern-style.scss).
+  &__inner {
+    @extend %rh-inner;
+    padding-top: 72px;
+    padding-bottom: 72px;
+
+    @media only screen and (max-width: 980px) {
+      padding: 48px 24px;
+    }
+  }
+
+  // Jump links (#id): the site's :target::before anchor spacer would add its
+  // height on top of the band's own padding. Offset the scroll instead, so the
+  // band's top edge stops just under the sticky navbar.
+  &:target::before { content: none; display: none; }
+  scroll-margin-top: $global-nav-height-collapsed;
+
+  // Two bands of the same tone in a row read as one; drop the seam padding.
+  &--white + .landing-section--white > .landing-section__inner,
+  &--gray + .landing-section--gray > .landing-section__inner { padding-top: 0; }
+
+  &__head { margin-bottom: 28px; }
+  // The band already spaces its content; no extra gap above a first accordion
+  // (it sets its margin in an id rule, hence the !important).
+  &__body > .image-accordion:first-child { margin-top: 0 !important; }
+
+  // Eyebrow-only head over a markdown "## Heading" (keeps the dashed h2 rule
+  // and the TOC entry, e.g. /learn/): sit the eyebrow right on the heading.
+  &__head:has(+ .landing-section__body > h2:first-child) { margin-bottom: 0; }
+  &__body > h2:first-child { margin-top: 0; }
+
+  &__eyebrow {
+    margin: 0 0 10px;
+    font-family: var(--rh-font-mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rh-red-600);
+  }
+
+  // Beats .modern-style h2 (64px top margin, used to separate prose sections).
+  h2.landing-section__title {
+    margin: 0 0 14px;
+    padding-bottom: 0;
+    border-bottom: 0; // the site-wide dashed h2 rule
+    font-size: clamp(28px, 3.4vw, 38px);
+  }
+
+  // Link icon after the title, to the band's id; shown while the title is
+  // hovered or the link has focus (as AnchorJS links elsewhere).
+  &__anchor {
+    margin-left: 0.4em;
+    font-size: 0.5em;
+    vertical-align: middle;
+    color: var(--rh-ink-muted);
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 0.2s linear;
+
+    &::before {
+      @extend %fa-icon;
+      @extend .fas;
+      content: fa-content($fa-var-link);
+    }
+    &:hover { color: var(--rh-red-600); }
+  }
+  &__title:hover .landing-section__anchor,
+  &__anchor:focus { opacity: 1; }
+
+  p.landing-section__lead {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--rh-ink-muted);
+  }
+
+  &__body > :last-child { margin-bottom: 0; }
+  // A closing list's last item keeps its own spacing; drop it too.
+  &__body > :is(ul, ol):last-child > li:last-child { margin-bottom: 0; }
+
+  // A link on its own as the last line of the band (or of a column in it): the
+  // bold "More →" link of the side-picture cards, instead of a button.
+  &__body > p:last-child:has(> a:only-child) > a:not(.rh-button),
+  &__body .column > p:last-child:has(> a:only-child) > a:not(.rh-button) {
+    @include cta-link(var(--rh-ink), var(--rh-red-600), var(--rh-ease, ease));
+  }
+  &__body > .gallery-container + .gallery-container { margin-top: 32px; }
+  // A row of buttons after a stack of cards (the band's closing call to
+  // action): set it apart from the cards, as far as the band's bottom padding.
+  &__body > .rh-card + :has(> .rh-button, > p > .rh-button) { margin-top: 48px; }
+
+  // A card-gallery of {{< price-card >}}s: the cards have a fixed width
+  // (292px), which modern-style's 230px auto-fill grid squeezes together and
+  // pins left. Lay them out as a centered, wrapping row instead.
+  .gallery-container:has(> .plan) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 32px;
+    margin: 32px 0 0;
+  }
+
+  &--dark {
+    .landing-section__eyebrow { color: #ff6b6b; }
+    h2.landing-section__title, h3, h4 { color: var(--rh-white); }
+    p.landing-section__lead, p { color: var(--rh-gray-300); }
+    a:not(.rh-button) { color: var(--rh-white); text-decoration: underline; }
+    a.landing-section__anchor { color: var(--rh-gray-300); text-decoration: none; }
+    .landing-section__body > p:last-child:has(> a:only-child) > a:not(.rh-button),
+    .landing-section__body .column > p:last-child:has(> a:only-child) > a:not(.rh-button) { color: var(--rh-white); }
+  }
+}

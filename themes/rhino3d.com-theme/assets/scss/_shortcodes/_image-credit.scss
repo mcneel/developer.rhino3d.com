@@ -1,0 +1,61 @@
+// ==============================
+// {{< image credit="…" credit-link="…" >}} — image credit line
+// ==============================
+// A small, quiet "Photo courtesy of: <name>" under an image. On a card's side picture
+// (card-container media="left|right") it sits over the bottom corner of the
+// picture instead. The link is subtle: no colour of its own, underlined only on
+// hover. Imported after _card.scss so the card rules can reuse its media slot.
+
+.image-credit {
+  display: block;
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--rh-ink-meta, #888);
+
+  a {
+    color: inherit;
+    text-decoration: none;
+    border: 0;
+
+    &:hover,
+    &:focus-visible { color: inherit; text-decoration: underline; }
+  }
+}
+
+// Over a card's side picture: bottom corner, on a small translucent dark pill
+// so it stays readable on light photos too (a text shadow alone was not).
+.rh-card.rh-card-media-left,
+.rh-card.rh-card-media-right {
+  .rh-card-body > img:first-child + .image-credit {
+    position: absolute;
+    bottom: 10px;
+    z-index: 2;
+    margin: 0;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.4);
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  // The credit sits between the picture and the heading in the markup; keep
+  // the heading flush with the top as it is without a credit.
+  .rh-card-body > img:first-child + .image-credit + .rh-card-heading { margin-top: 0; }
+}
+
+.rh-card.rh-card-media-left .rh-card-body > img:first-child + .image-credit { left: 14px; }
+.rh-card.rh-card-media-right .rh-card-body > img:first-child + .image-credit { right: 14px; }
+
+// Phones: the picture stacks on top again, so the credit goes back under it.
+@media only screen and (max-width: 860px) { // same breakpoint as _card.scss
+  .rh-card.rh-card-media-left,
+  .rh-card.rh-card-media-right {
+    .rh-card-body > img:first-child + .image-credit {
+      position: static;
+      margin: -8px 0 12px;
+      color: var(--rh-ink-meta, #888);
+      padding: 0;
+      background: none;
+    }
+  }
+}

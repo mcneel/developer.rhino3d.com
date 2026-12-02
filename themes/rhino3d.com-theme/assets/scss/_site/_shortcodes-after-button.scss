@@ -1,0 +1,3 @@
+// Empty on purpose: a hook for styles that only one site has (WWW-3933).
+// Imported by style.scss, after _shortcodes/_button, so the site's rules keep that place in the cascade.
+// To use it, add assets/scss/_site/_shortcodes-after-button.scss to the site; it replaces this file.

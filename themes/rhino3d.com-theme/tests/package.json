@@ -1,0 +1,16 @@
+{
+  "name": "rhino3d-site-tests",
+  "private": true,
+  "description": "Before/after regression tests for the Hugo sites that use rhino3d.com-theme (WWW-3930).",
+  "scripts": {
+    "compare": "node cli.js compare"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@playwright/test": "1.65.1",
+    "js-yaml": "5.5.0",
+    "pngjs": "7.0.0"
+  }
+}

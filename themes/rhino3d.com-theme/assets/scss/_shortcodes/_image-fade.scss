@@ -1,0 +1,8 @@
+// image-fade shortcode (layouts/shortcodes/image-fade.html)
+//
+// Authors often pass a fixed pixel `width` (e.g. "1110px"). Cap it at the
+// column width so the box shrinks on narrow screens; the aspect-ratio set by
+// the shortcode's JS keeps the height in proportion.
+.imageFade {
+  max-width: 100%;
+}

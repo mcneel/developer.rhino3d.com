@@ -1,0 +1,46 @@
+{{- /*
+  search-box.html — full-width search field with a submit button. Sends the
+  query as ?q= to the site search results page (the same Google search the
+  old /support form used), or to `action`.
+
+    {{< search-box placeholder="Search answers, e.g. license key" >}}Search{{< /search-box >}}
+
+  With filter="true" it searches this page instead: as you type, cards in the
+  page's {{< card-gallery >}} grids whose text doesn't match are hidden, and
+  so is a grid left empty, with the headings right above it
+  (assets/script/search-filter.js). A slimmer field with a search icon and
+  no button, since it filters as you type; the body becomes the field's label
+  for screen readers.
+
+    {{< search-box filter="true" placeholder="Filter features" >}}Search{{< /search-box >}}
+
+  Body: the button label (required).
+  Params: placeholder — optional field hint
+          action      — optional results URL; default /searchresults/ in the
+                        page's language (ignored with filter="true")
+          wide        — optional "true": fill the column instead of stopping
+                        at 680px, so the field lines up with the cards below
+          filter      — optional "true": filter this page's cards instead of
+                        searching the site
+  Styles: assets/scss/_shortcodes/_search-box.scss.
+*/ -}}
+{{- $label := trim .Inner " \t\r\n" -}}
+{{- $wide := eq (.Get "wide") "true" -}}
+{{- $filter := eq (.Get "filter") "true" -}}
+{{- $action := partial "resolve-link.html" (dict "page" .Page "url" (.Get "action" | default "/searchresults/")) -}}
+{{- $placeholder := .Get "placeholder" | default "" -}}
+{{- if eq $label "" -}}
+<span class="shortcode-error">Error: search-box needs a button label as its body.<br>Shortcode usage: &lbrace;&lbrace;&lt; search-box &gt;&rbrace;&rbrace;Search&lbrace;&lbrace;&lt; /search-box &gt;&rbrace;&rbrace;</span>
+{{- else if $filter -}}
+{{- .Page.Store.Set "has_search_filter" true -}}
+<form class="rh-search-box rh-search-box--filter{{ if $wide }} rh-search-box--wide{{ end }}" role="search" data-search-filter>
+  <i class="fas fa-search" aria-hidden="true"></i>
+  <input type="search" placeholder="{{ $placeholder }}" aria-label="{{ $label }}">
+</form>
+<p class="rh-search-box__empty" role="status" hidden><i class="fas fa-search" aria-hidden="true"></i>{{ i18n "search_filter_no_results" }}</p>
+{{- else -}}
+<form class="rh-search-box{{ if $wide }} rh-search-box--wide{{ end }}" action="{{ $action }}" method="get" role="search">
+  <input type="search" name="q" required placeholder="{{ $placeholder }}" aria-label="{{ $label }}">
+  <button type="submit">{{ $label }}</button>
+</form>
+{{- end -}}

@@ -1,0 +1,20 @@
+{{- /*
+  modern-style-on.html — true when this page gets the modern-style chrome:
+  page_options.modern_style = true, and, if page_options.modern_regions is
+  set (e.g. ["NAPA"]), the page's sales region is in that list. Lets a
+  regionized page be modern in some regions and classic in the rest.
+
+    {{ if partial "modern-style-on.html" . }}
+
+  Region: as in partials/pricing.html (MCNEEL_REGION page param, else the
+  build variable, else NAPA).
+*/ -}}
+{{- $on := false -}}
+{{- with .Params.page_options -}}
+  {{- if .modern_style }}{{ $on = true }}{{ end -}}
+  {{- with .modern_regions -}}
+    {{- $region := $.Params.MCNEEL_REGION | default (getenv "MCNEEL_REGION" | default "NAPA") -}}
+    {{- $on = and $on (in . $region) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $on -}}

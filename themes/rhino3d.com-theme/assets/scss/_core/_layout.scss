@@ -252,7 +252,7 @@ $flex-wrap-tight-min: 100px;
 // flex-basis: 0, so a column allowed to shrink to nothing always "fits" the
 // line: the row never wraps and the text squeezes to one word — or, with the
 // broken words a pill needs, half a word — per line instead. That is what broke
-// the cards on /learn2, and a viewport breakpoint cannot rescue it either,
+// the cards on /learn, and a viewport breakpoint cannot rescue it either,
 // because flex-wrap: wrap has nothing to wrap on.
 //
 // Because the floor is the columns' own width, a row stacks on the space it
@@ -294,6 +294,18 @@ $flex-wrap-tight-min: 100px;
 .flex-container > .column-align-top    { align-self: flex-start; }
 .flex-container > .column-align-center { align-self: center; }
 .flex-container > .column-align-bottom { align-self: flex-end; }
+
+// row justify=…
+.flex-container.flex-justify-start   { justify-content: flex-start; }
+.flex-container.flex-justify-center  { justify-content: center; }
+.flex-container.flex-justify-end     { justify-content: flex-end; }
+.flex-container.flex-justify-between { justify-content: space-between; }
+
+// row random=N: only the first N columns show. row-random.js moves N random
+// columns to the front on load; without it the first N stay.
+@for $n from 1 through 9 {
+  .flex-container[data-random="#{$n}"] > .column:nth-child(n + #{$n + 1}) { display: none; }
+}
 
 // column width="…": fixed basis, the others share the rest. It keeps that width
 // on its own line once the row has wrapped, but never exceeds the row: a

@@ -12,7 +12,7 @@
   <div class="main-content {{ if not .Params.page_options.toc }}toc-no{{ if .Params.page_options.narrow }} toc-no-narrow{{ end }}{{ end }}">
     {{ if ne false (.Params.page_options.show_title) }}
     <div class="feature-title-container">
-      {{ if $modernBody }}<h1 class="docs-page-title">{{ .Page.Title }}</h1>{{ else }}<div class="feature-title">{{ .Page.Title }}</div>{{ end }}{{ if eq (int .Site.Params.latestRhinoVersion) (int .Params.included_in.since) }}<div class="new-callout"><a href="/{{ .Site.Params.latestRhinoVersion}}/new">{{ i18n "NEW-in-Vx" . }}</a></div>{{ end }}{{- partial "platform-callout" . -}}
+      {{ if $modernBody }}<h1 class="docs-page-title">{{ partial "page-title.html" .Page.Title }}</h1>{{ else }}<div class="feature-title">{{ partial "page-title.html" .Page.Title }}</div>{{ end }}{{ if eq (int .Site.Params.latestRhinoVersion) (int .Params.included_in.since) }}<div class="new-callout"><a href="/{{ .Site.Params.latestRhinoVersion}}/new">{{ i18n "NEW-in-Vx" . }}</a></div>{{ end }}{{- partial "platform-callout" . -}}
     </div>
     {{ end }}
     <p>{{ partial "byline.html" . }}</p>

@@ -1,0 +1,30 @@
+{{- /*
+  command-pages.html — map of Rhino command name (lowercased) → the page that
+  best documents it, built from every page's `commands` front matter.
+
+    {{ $pages := partialCached "command-pages.html" site site.Language.Lang }}
+    {{ with index $pages (lower "Patch") }}{{ .RelPermalink }}{{ end }}
+
+  When several pages list the same command, the winner is: a page in the
+  features section over any other, then the highest `included_in.since`
+  (newest feature page first). Version-agnostic, so it keeps working when
+  latestRhinoVersion moves on. Cache with partialCached, keyed on language:
+  it walks every page once.
+*/ -}}
+{{- $best := dict -}}
+{{- $rank := dict -}}
+{{- range site.Pages -}}
+  {{- $p := . -}}
+  {{- with $p.Params.commands -}}
+    {{- $r := int ($p.Params.included_in.since | default 0) -}}
+    {{- if eq $p.Section "features" }}{{ $r = add $r 1000 }}{{ end -}}
+    {{- range . -}}
+      {{- $k := lower (trim (printf "%v" .) " ") -}}
+      {{- if and (ne $k "") (gt $r (index $rank $k | default -1)) -}}
+        {{- $best = merge $best (dict $k $p) -}}
+        {{- $rank = merge $rank (dict $k $r) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $best -}}

@@ -36,6 +36,7 @@
       {{- partial "footer" . -}}
     {{- end }}
 
+    {{- partial "dev-region-badge.html" . }}
     {{- partial "js-scripts" . }}
     {{ else if (not .Params.page_options.plain ) }} <!--Regular layouts-->
       <div id="mask"></div>
@@ -48,7 +49,7 @@
              in any section gets it with `page_options.modern_style = true`; the
              section's own "main" block is skipped. head.html loads the matching
              fonts off the same flag. */}}
-        {{- if .Params.page_options.modern_style }}
+        {{- if partial "modern-style-on.html" . }}
         {{- partial "modern-guide.html" . -}}
         {{- else }}
         {{- block "main" . }}
@@ -58,6 +59,7 @@
           {{- partial "footer" . -}}
         {{- end }}
       </div>
+      {{- partial "dev-region-badge.html" . }}
       {{- partial "js-scripts" . }}
     {{ else }}  <!--Plain pages-->
       {{- block "main" . }}

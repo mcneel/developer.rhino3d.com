@@ -46,6 +46,15 @@
     background  white (default) | gray | transparent
     link        URL: makes the card clickable without a linked title (e.g. a
                 picture-only card). The first heading's text names the link.
+    media       top (default) | left | right — where the media slot sits. Top
+                is the flush 16:9 strip. Left/right fill that side of the card
+                at full height (42% wide) with the body beside it, vertically
+                centred; phones stack the picture on top. In a side-media card
+                a short paragraph right after the picture and before the first
+                heading is drawn as a small eyebrow label, and a list whose
+                items start with **bold** is drawn as a divided feature list.
+                Crop anchor: {{< image url="…" class="focus-left" >}} (also
+                focus-right, focus-top, focus-bottom).
     class       extra class names
 
   This shortcode validates the params and renders the body; the box itself,
@@ -66,7 +75,9 @@
 {{- $background := .Get "background" | default "white" -}}
 {{- $hover := .Get "hover" | default "" -}}
 {{- $class := .Get "class" | default "" -}}
+{{- $media := .Get "media" | default "top" -}}
 {{- $errors := slice -}}
+{{- if not (in (slice "top" "left" "right") $media) }}{{ $errors = $errors | append (printf "media=%q" $media) }}{{ end -}}
 {{- if not (in (slice "none" "small" "medium" "large") $radius) }}{{ $errors = $errors | append (printf "radius=%q" $radius) }}{{ end -}}
 {{- if not (in (slice "thin" "none" "accent") $border) }}{{ $errors = $errors | append (printf "border=%q" $border) }}{{ end -}}
 {{- if not (in (slice "none" "always") $shadow) }}{{ $errors = $errors | append (printf "shadow=%q" $shadow) }}{{ end -}}
@@ -86,5 +97,6 @@
       "padding" $padding
       "background" $background
       "hover" $hover
+      "media" $media
       "class" $class) -}}
 {{- end -}}

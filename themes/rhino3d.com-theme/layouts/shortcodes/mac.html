@@ -1,1 +1,8 @@
+{{- /*
+  mac.html — content shown only on a Mac computer; pair with {{< win >}}.
+    {{< win >}}{{< button link="/win-course" >}}Start{{< /button >}}{{< /win >}}
+    {{< mac >}}{{< button link="/mac-course" >}}Start{{< /button >}}{{< /mac >}}
+  Script: assets/script/os-content.js. Style: assets/scss/_shortcodes/_os-content.scss.
+*/ -}}
+{{- .Page.Store.Set "has_os_content" true -}}
 <span class="Rhino_Mac">{{ .Inner | .Page.RenderString }}</span>

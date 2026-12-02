@@ -1,0 +1,7 @@
+{{- /* Outlines region-specific HTML under hugo server (styles: _partial/_dev-region.scss).
+  (dict "html" … "label" "NAPA LATA ASIA") */ -}}
+{{- if findRE `<(p|div|table|h[1-6]|ul|ol|blockquote)[\s>]` .html 1 -}}
+<div class="dev-region" data-region="{{ .label }}">{{ .html }}</div>
+{{- else -}}
+<span class="dev-region" data-region="{{ .label }}">{{ .html }}</span>
+{{- end -}}

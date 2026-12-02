@@ -1,0 +1,32 @@
+// ==============================
+// {{< video-jump >}} shortcode — "Watch this part" link under a heading
+// ==============================
+// A quiet pill under the section heading: it points readers to the video
+// without competing with the steps that follow.
+
+.video-jump {
+	margin: 0 0 1rem;
+
+	&__link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4em;
+		padding: 0.25em 0.75em;
+		border: 1px solid currentColor;
+		border-radius: 999px;
+		font-size: 0.9em;
+		line-height: 1.4;
+		text-decoration: none;
+
+		&:hover,
+		&:focus {
+			text-decoration: none;
+			opacity: 0.8;
+		}
+	}
+
+	&__time {
+		font-variant-numeric: tabular-nums;
+		opacity: 0.75;
+	}
+}

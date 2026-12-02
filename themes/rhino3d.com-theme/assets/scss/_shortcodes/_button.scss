@@ -77,8 +77,25 @@ $rh-button-color: var(--rh-red-600, #{$global-link-color});
     display: block;
     width: 100%;
   }
+
+  // size="large": same metrics as the landing hero's buttons
+  // (.modern-hero-landing__cta in _modern-landing.scss); keep them in step.
+  &.rh-button-large {
+    padding: 0.85em 1.6em;
+    font-size: 15px;
+  }
 }
 
 // Markdown wraps a lone shortcode in <p>; keep block buttons from picking up
 // paragraph spacing twice.
 p > .rh-button-block { margin: 0; }
+
+// A paragraph of only buttons (e.g. a row of section links on a landing page):
+// wrap into rows with a gap, so wrapped rows don't touch.
+p:has(> .rh-button + .rh-button):not(:has(> :not(.rh-button))) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75em;
+
+  > .rh-button { margin-right: 0; }
+}

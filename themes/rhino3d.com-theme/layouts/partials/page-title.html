@@ -1,0 +1,10 @@
+{{- /*
+  page-title.html — renders a page title for its on-page <h1>, turning newlines
+  into <br> so translators can control where a long title wraps (WWW-3849).
+
+  Context: the title string, e.g. {{ partial "page-title.html" .Title }}.
+  In front matter, "\n" inside a double-quoted TOML string is a newline:
+    title = "브러시 핸들을\n인체공학적으로 만들기"
+  Everywhere else (<title>, cards, search) the newline is plain whitespace.
+*/ -}}
+{{- replace (htmlEscape (replace . "\r" "")) "\n" "<br>" | safeHTML -}}

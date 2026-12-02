@@ -20,3 +20,4 @@
 {{- end -}}
 {{- $docBase := printf "https://docs.mcneel.com/rhino/%s/help/%s" $version .Site.Params.docLang -}}
 <a href="{{ $docBase }}/index.htm#commands/{{ lower $englishCommand }}.htm" target="_blank"><span style="display: inline-block;" class="unfurl-link" data-tooltip-href="{{ $docBase }}/unfurl/{{ lower $englishCommand }}.htm"><strong><img style="margin-top: -4px; padding-bottom: 2px; height: 24px; vertical-align: middle;" src="{{ $docBase }}/image/command_icons/{{ lower $imageName }}.png" onerror="this.onerror=null;this.style.display='none';"> {{ $localCommand }}</strong></span></a>
+{{- /* WWW-3941: no white space after the link, so punctuation stays next to it. */ -}}

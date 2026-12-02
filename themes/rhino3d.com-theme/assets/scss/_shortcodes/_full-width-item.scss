@@ -1,0 +1,203 @@
+// {{< full-width-item >}}: content stays in the page column so it lines up with
+// the rest of the page; only the background breaks out to span the viewport.
+// Gradient comes from the shortcode params.
+.full-width-item {
+  position: relative;
+  isolation: isolate;
+  min-height: 300px;
+  padding: 25px 0;
+  box-sizing: border-box;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 100vw;
+    margin-left: -50vw;
+    z-index: -1;
+    background: var(--full-width-item-bg, #f2f2f2);
+  }
+}
+
+// Big, heavy headline over roomy body text. Doubled class outranks page
+// heading rules like .feature-body-content h2. Barlow is loaded in
+// partials/head.html at 400 and 700 only.
+.full-width-item .full-width-item-content {
+  font-family: 'Barlow', 'Roboto', sans-serif;
+  font-weight: 400;
+
+  :is(h1, h2, h3, h4, h5, h6, p, li) {
+    font-family: inherit;
+  }
+
+  :is(h1, h2, h3) {
+    font-size: clamp(36px, 5vw, 50px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin: 0 0 16px;
+    padding: 0;
+    border: none;
+  }
+
+  p {
+    font-size: 18px;
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+}
+
+// Page styles (e.g. .feature-body-content) colour headings and paragraphs
+// directly, so the text colour has to reach them with higher specificity.
+.full-width-item.full-width-item--colored {
+  color: var(--full-width-item-fg);
+
+  :is(h1, h2, h3, h4, h5, h6, p, li, strong, em) {
+    color: var(--full-width-item-fg);
+  }
+}
+
+// A band that opens the page sits flush under the navbar; legacy <style> blocks
+// in content and the layout's empty byline <p> don't count, and the latter is hidden.
+.main-content:has(> .full-width-item:nth-child(1 of :not(style, script, p:empty))) > p:empty {
+  display: none;
+}
+
+.outerbox:has(.main-content > .full-width-item:nth-child(1 of :not(style, script, p:empty))) {
+  padding-top: 0;
+}
+
+// Background reaches up under the fixed navbar so no strip shows between them
+// at any navbar height; 75px is .outerbox's navbar offset (_site-override.scss).
+.main-content > .full-width-item:nth-child(1 of :not(style, script, p:empty))::before {
+  top: -75px;
+}
+
+// Image variants: beside the text (left/right) or stacked with it (top/bottom).
+// Images run edge to edge: the band drops its padding (the text keeps its own)
+// and the image reaches past the page column to the window edge. The band is a
+// size container so 100cqw is the page column width: (100vw - 100cqw) / 2 is
+// the distance from the column edge to the window edge.
+.full-width-item--image-right,
+.full-width-item--image-left,
+.full-width-item--image-top,
+.full-width-item--image-bottom {
+  --full-width-item-bleed: calc((100cqw - 100vw) / 2);
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: start;
+  gap: 50px;
+  padding: 0;
+
+  .full-width-item-content {
+    padding: 25px 0;
+  }
+
+  // Clips the hover grow so it can't push past the window edge.
+  .full-width-item-image {
+    overflow: hidden;
+  }
+
+  .full-width-item-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+// Text column a tad narrower than the image (45/55); text starts lower than the
+// image top so the headline doesn't crowd the band edge.
+.full-width-item--image-right {
+  grid-template-columns: 9fr 11fr;
+
+  .full-width-item-image {
+    margin-right: var(--full-width-item-bleed);
+  }
+}
+
+.full-width-item--image-left {
+  grid-template-columns: 11fr 9fr;
+
+  .full-width-item-image {
+    margin-left: var(--full-width-item-bleed);
+  }
+}
+
+.full-width-item--image-right,
+.full-width-item--image-left {
+  .full-width-item-content {
+    padding-top: 75px;
+  }
+}
+
+// Tighter stack; the last paragraph's margin is dropped so the gap is exactly 35px.
+.full-width-item--image-top,
+.full-width-item--image-bottom {
+  gap: 35px;
+
+  .full-width-item-image {
+    margin-left: var(--full-width-item-bleed);
+    margin-right: var(--full-width-item-bleed);
+  }
+
+  .full-width-item-content > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+.full-width-item--image-top .full-width-item-content {
+  padding-top: 0;
+}
+
+.full-width-item--image-bottom .full-width-item-content {
+  padding-bottom: 0;
+}
+
+// Only the headline leans toward the image; body text stays left for readability.
+.full-width-item--image-right .full-width-item-content :is(h1, h2, h3) {
+  text-align: right;
+}
+
+.full-width-item--image-left,
+.full-width-item--image-top {
+  .full-width-item-image {
+    order: -1;
+  }
+}
+
+// Phones: side layouts stack text over a full-width image, like image-bottom.
+@media screen and (max-width: $global-mobile-maxwidth) {
+  .full-width-item--image-right,
+  .full-width-item--image-left {
+    grid-template-columns: 1fr;
+    gap: 35px;
+
+    .full-width-item-image {
+      order: 0;
+      margin-left: var(--full-width-item-bleed);
+      margin-right: var(--full-width-item-bleed);
+    }
+
+    .full-width-item-content {
+      padding: 25px 0 0;
+    }
+
+    .full-width-item-content :is(h1, h2, h3) {
+      text-align: left;
+    }
+  }
+}
+
+// Linked images grow slightly on hover to signal they're clickable. The 3% grow
+// is gentle enough to keep even under reduced-motion settings.
+.full-width-item-image a img {
+  transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  will-change: transform;
+}
+
+.full-width-item-image a:is(:hover, :focus-visible) img {
+  transform: scale(1.02);
+}

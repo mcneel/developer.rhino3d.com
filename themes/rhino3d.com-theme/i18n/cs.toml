@@ -1,0 +1,342 @@
+[buy]
+other = "koupit"
+
+[download]
+other = "stáhnout"
+
+[gallery]
+other = "galerie"
+
+[features]
+other = "funkce"
+
+[news]
+other = "novinky"
+
+[community]
+other = "komunita"
+
+[learn]
+other = "výuka"
+
+[support]
+other = "podpora"
+
+[resources]
+other = "zdroje"
+
+[my-account]
+other = "můj účet"
+
+[logged-in-title]
+other = "Spravujte svůj účet, licence a týmy"
+
+[sign-in]
+other = "přihlásit se"
+
+[sign-out]
+other = "odhlásit se"
+
+[sign-in-title]
+other = "Přihlaste se a spravujte svůj účet, licence a týmy"
+
+[Icon]
+other = "Ikona"
+
+[Description]
+other = "Popis"
+
+[Toolbars]
+other = "Nástrojové palety"
+
+[Menu]
+other = "Menu"
+
+[Crease-Splitting]
+other = "Rozdělení ve zlomech"
+
+[History]
+other = "Historie"
+
+[enabled]
+other = "zapnuto"
+
+[More-details]
+other = "Další podrobnosti..."
+
+[Including]
+other = "Včetně:"
+
+[Rhino-Commands]
+other = "Příkazy Rhina"
+
+# DO NOT TRANSLATE the contents of {{ }} placeholder.  It gets replaced with the correct version by a template.
+[NEW-in-Vx]
+other = "Novinka v {{ .Params.included_in.since }}"
+
+# DO NOT TRANSLATE the [VERSION] placeholder.  It gets replaced with the correct version by a template.
+[New-in-N]
+other = "Novinka v [VERSION]"
+
+# Call-to-action buttons on feature and story pages (modern-hero-ctas.html).
+# DO NOT TRANSLATE the [VERSION] placeholder.  It gets replaced with the correct version by a template.
+[hero-cta-buy]
+other = "Koupit Rhino [VERSION]"
+
+[hero-cta-eval]
+other = "Stáhnout zkušební verzi"
+
+[New-in-Rhino-7]
+other = "Novinky v Rhinu 7"
+
+[New-in-Rhino-8]
+other = "Novinky v Rhinu 8"
+
+[All-the-details]
+other = "Všechny podrobnosti..."
+
+[bob-loves-revit]
+other = "Bob ❤️ Revit 😘"
+
+# This is optionally shown as a header in some feature pages
+[new-in-rhino-7]
+other = "Novinky v Rhinu 7"
+
+# context: the bylines that sometimes show up under the title of a page.  Such as "by Scott Davidson..."
+[by]
+other = "autor:"
+
+# context: the bylines that sometimes show up under the title of a page, showing when the page was last updated
+[Last-updated]
+other = "Naposledy aktualizováno:"
+
+# context: the bylines that sometimes show up under the title of a page, joining the different authors.  Such as: "by Scott Davidson and..."s
+[and]
+other = "a"
+
+# context: the Edit menu at the bottom of the page
+[Edit-this-page]
+other = "Upravit tuto stránku"
+
+# context: the Edit menu at the bottom of the page
+[Edit-on-GitHub]
+other = "Upravit na GitHubu"
+
+# context: the Edit menu at the bottom of the page
+[Edit-data]
+other = "Upravit data"
+
+# context: the Edit menu at the bottom of the page
+[Admin]
+other = "Správa"
+
+# context: page footer
+[Shop-online]
+other = "Nakupte online"
+
+# context: page footer
+[or-find-a]
+other = "nebo najděte"
+
+# context: page footer
+[find-a-reseller]
+other = "Najít prodejce"
+
+# context: page footer
+[Reseller]
+other = "prodejce"
+
+# context: page footer
+[Privacy-Policy]
+other = "Ochrana osobních údajů"
+
+# context: page footer
+[About]
+other = "O nás"
+
+# context: page footer
+[Contact-Us]
+other = "Kontakt"
+
+# context: page footer
+[Language]
+other = "Jazyk"
+
+# context: page footer
+[change-region-lang]
+other = "Změnit region nebo jazyk"
+
+# context: the platform call-outs that sometimes show up at the top of a feature page when they relate to just one platform
+[Windows-only]
+other = "Jen Windows"
+
+# context: the platform call-outs that sometimes show up at the top of a feature page when they relate to just one platform
+[macOS-only]
+other = "Jen macOS"
+
+[Download-Rhino]
+other = "Stáhnout Rhino"
+
+[Download-Rhino-Both]
+other = "[LINK]Stáhněte si [PRODUCT] [VERSION] [TYPE] pro Windows nebo Mac[/LINK]."
+
+[Download-Rhino-Windows]
+other = "[LINK]Stáhněte si [PRODUCT] [VERSION] [TYPE] pro Windows[/LINK]."
+
+[Download-Rhino-Mac]
+other = "[LINK]Stáhněte si [PRODUCT] [VERSION] [TYPE] pro Mac[/LINK]."
+
+[Rhino]
+other = "Rhino"
+
+[Name]
+other = "Název"
+
+[File-Extension]
+other = "Přípona souboru"
+
+[Open-Import]
+other = "Otevřít/importovat"
+
+[Save-Export]
+other = "Uložit/exportovat"
+
+[Notes]
+other = "Poznámky"
+
+[Latest-Updates]
+other = "Nejnovější aktualizace"
+
+[Improved]
+other = "Vylepšeno"
+
+[Improvements]
+other = "Vylepšení"
+
+[Mac-only]
+other = "Jen Mac"
+
+[Windows-and-Mac]
+other = "Windows | Mac"
+
+# Some languages, like Japanese, use a different punctuation mark for periods.
+[period-the-punctuation-mark]
+other = "."
+
+# This gets rendered under the title in the header of the page.  It needs to be a specific width, so if it exceeds the english width too much,
+# it might be best to leave it untranslated or figure out a way to condense it.  This is much "branding" as it is words.
+[product-tagline]
+other = "návrh · model · prezentace · analýza · realizace"
+
+# This is the placeholder text in the search field on the top navbar
+[search-navbar]
+other = "hledat"
+
+# Homepage link in the upper part of screen
+[student-or-teacher]
+other = "Student nebo učitel?"
+
+# Title on homepage video caption
+[caption-rhino-7]
+other = "Rhino 7"
+
+# Subtitle on homepage video caption
+[caption-rhino-7-subtitle]
+other = "Volné tvary, přesně."
+
+# Details of the Rhino 7 video caption
+[caption-rhino-7-details]
+other = "Nyní k dispozici se SubD, Rhino.Inside.Revit, QuadRemesh a dalšími novinkami."
+
+# Title on homepage
+[caption-rhino-8]
+other = "Rhino 8"
+
+# Subtitle on homepage caption
+[caption-rhino-8-subtitle]
+other = "Plnou parou vpřed"
+
+# Details of the Rhino 8 caption
+[caption-rhino-8-details]
+other = "Nyní k dispozici s příkazem Obalit, SubD zlomy, zrychlením na Macu a dalšími novinkami."
+
+# Link title on homepage video captions
+[caption-learn-more]
+other = "Další informace"
+
+# Link title on homepage video captions
+[caption-try]
+other = "Vyzkoušet"
+
+# The conjoiner before the Buy link in the video caption
+[caption-or-conjoiner]
+other = " nebo "
+
+# Link title on homepage video captions
+[caption-buy]
+other = "Koupit"
+
+# Title on homepage video caption
+[caption-rhino-refined]
+other = "Vylepšené Rhino"
+
+# Subtitle on homepage video caption
+[caption-less-pain]
+other = "Méně námahy, více výsledků"
+
+# Details of the Rhino Refined video caption
+[caption-rhino-refined-details]
+other = "Nástroje pro výrobu forem, pojmenované výběry, správa rozvržení, vylepšená textová pole, Grasshopper Player, jednočarová písma a další."
+
+# The English comma conjoiner
+[comma-conjoiner]
+other = ", "
+
+# Title on homepage video caption
+[caption-presentation]
+other = "Krásné pohledy"
+
+# Subtitle on homepage video caption
+[caption-presentation-subtitle]
+other = "Úchvatná práce"
+
+# Details of a video caption
+[caption-presentation-details]
+other = "Vylepšené pracovní zobrazovací režimy a nové prezentační nástroje, jako jsou šrafy s přechodem, odšumovače, PBR materiály, KnihaVrstev a další."
+
+# New navigation button on Learn Pages
+[new]
+other = "Novinky"
+
+# Featured button and tag on Learn Pages
+[featured]
+other = "Doporučené"
+
+# All button and tag on Learn Pages
+[all]
+other = "Vše"
+
+# Filter textfield on Learn Pages
+[filter]
+other = "Filtr..."
+
+# {{< subscribe >}} shortcode (WWW-3622)
+[subscribe]
+other = "Odebírat"
+
+[subscribed]
+other = "Odebíráte"
+
+[subscribe-failed]
+other = "Něco se pokazilo. Zkuste to prosím znovu."
+
+[subscribe-sign-in-message]
+other = "Chcete-li tento e-mailový zpravodaj odebírat, přihlaste se ke svému účtu Rhina."
+
+[sign-in-button]
+other = "Přihlásit se"
+
+[close]
+other = "Zavřít"
+[what-youll-learn]
+other = "Co se naučíte"

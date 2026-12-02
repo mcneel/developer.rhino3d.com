@@ -1,4 +1,18 @@
+{{- /*
+  image-fade.html — cross-fades through the [[items]] (image, caption,
+  captionLink) given as TOML in the inner content.
 
+  Optional arguments:
+    width         box width (default 100%)
+    height        fixed box height, e.g. "420px"
+    aspect        box aspect ratio, e.g. "16/9" — used when no height is given
+                  (default: the first image's own ratio)
+    mode          background-size: contain (default) | cover
+    focus / fade  ms each image holds / ms the cross-fade takes
+    captionBelow  "true" puts captions under the box instead of over it
+    captionStyle  inline CSS for over-image captions
+*/ -}}
+{{ $aspect := .Get "aspect" | default "" }}
 {{ $.Scratch.Add "width" (.Get "width" | default "100%") }}
 {{ $.Scratch.Add "height" (.Get "height" | default "") }}
 {{ $.Scratch.Add "mode" (.Get "mode" | default "contain") }}
@@ -67,6 +81,7 @@ a.imageFade-caption:hover {
 
     const container = document.getElementById('imageFade-{{ $id }}');
     const customHeight = '{{ $.Scratch.Get "height" }}';
+    const customAspect = {{ $aspect }};
     const captionBelow = {{ if eq (.Get "captionBelow") "true" }}true{{ else }}false{{ end }};
 
     // Load first image to get aspect ratio
@@ -74,6 +89,8 @@ a.imageFade-caption:hover {
     firstImg.onload = function() {
       if (customHeight) {
         container.style.height = customHeight;
+      } else if (customAspect) {
+        container.style.aspectRatio = customAspect;
       } else {
         const aspectRatio = this.naturalWidth / this.naturalHeight;
         container.style.aspectRatio = aspectRatio;

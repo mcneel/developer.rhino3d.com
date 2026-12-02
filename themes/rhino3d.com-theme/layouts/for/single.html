@@ -23,7 +23,6 @@
         {{ if and (not .Params.page_options.plain ) (not .Params.page_options.hide_edit_button ) }}
           {{- partial "edit_button.html" . -}}
         {{ end }}
-        {{/*  {{- partial "platform-switch" . -}}  */}}
       </div>
     </div>
   {{ end }}

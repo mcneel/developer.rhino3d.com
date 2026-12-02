@@ -1,0 +1,63 @@
+# Pages that the site tests screenshot, before and after a change (WWW-3930).
+# The test tool is in themes/rhino3d.com-theme/tests/. See its README.md.
+#
+# Each entry is a path as served by the site (English). Optional per page:
+#   mask: [".css-selector"]   paint over parts that change on every load
+#   name: file-name           name for the screenshot files (default: made from the path)
+# Use --languages jp,kr to also test the same pages in other languages.
+
+viewports: [375, 768, 1280, 1920]
+
+# Extra hosts to block, in addition to the defaults in lib/stabilize.js.
+blockHosts: []
+
+pages:
+  # Home and landing pages
+  - /en/
+  - /en/guides/
+  - /en/samples/
+  - /en/api/
+  - /en/videos/
+
+  # Guide sections
+  - /en/guides/rhinocommon/
+  - /en/guides/grasshopper/
+  - /en/guides/rhinopython/
+  - /en/guides/eto/
+  - /en/guides/general/
+  - /en/guides/compute/
+  - /en/guides/yak/
+  - /en/guides/ai/
+
+  # Guides
+  - /en/guides/rhinocommon/your-first-plugin-windows/
+  - /en/guides/cpp/your-first-plugin-windows/
+  - /en/guides/grasshopper/your-first-component-windows/
+  - /en/guides/grasshopper2/getting-started/
+  - /en/guides/compute/features/
+  - /en/guides/yak/what-is-yak/
+  - /en/guides/general/essential-mathematics/
+  - /en/guides/general/essential-mathematics/vector-mathematics/
+  - /en/guides/rhinopython/primer-101/
+  - /en/guides/rhinopython/primer-101/6-tuples-lists-dictionaries/
+
+  # Samples
+  - /en/samples/rhinocommon/add-brep-box/
+  - /en/samples/rhinopython/annotate-curve-endpoints/
+  - /en/samples/cpp/add-a-cone-surface/
+
+  # API. /en/api/RhinoScriptSyntax/ is not in this list: the page is too large for a screenshot.
+  - /en/api/rhino3dm/
+
+  # Authors
+  - /en/authors/
+  - /en/authors/steve/
+
+  # Special pages
+  - /en/license/
+  - /en/searchresults/
+  - /en/404/
+  - /en/admin/
+
+  # Shortcode test page (this shows most shortcodes on one page)
+  - /en/guides/general/developer-docs-style-guide/

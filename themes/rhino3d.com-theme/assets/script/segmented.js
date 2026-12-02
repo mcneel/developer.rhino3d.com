@@ -55,19 +55,37 @@
     display(root.getAttribute('data-b-target'), !aSelected);
   }
 
-  // Deep link: ?<data-b-query> pre-selects B. "key" alone matches on presence,
-  // "key=value" on an exact value. Runs before sync() so the matching pane is
-  // shown on first paint.
-  function preselect(root) {
-    var query = root.getAttribute('data-b-query');
-    if (!query) return;
+  // "key" alone matches on presence, "key=value" on an exact value.
+  function queryMatches(query) {
+    if (!query) return false;
     var eq = query.indexOf('=');
     var key = eq < 0 ? query : query.slice(0, eq);
     var value = eq < 0 ? null : query.slice(eq + 1);
     var params = new URLSearchParams(window.location.search);
-    if (params.has(key) && (value === null || params.get(key) === value)) {
-      var radios = inputs(root);
-      if (radios[1]) radios[1].checked = true;
+    return params.has(key) && (value === null || params.get(key) === value);
+  }
+
+  // A Mac *computer*. iPadOS reports a Mac platform too, so a touch screen
+  // rules it out; iPhone/iPad visitors keep the default on purpose: a phone
+  // says nothing about the desktop they run Rhino on.
+  function isMacDesktop() {
+    var p = (navigator.userAgentData && navigator.userAgentData.platform) ||
+            navigator.platform || '';
+    return /^mac/i.test(p) && !(navigator.maxTouchPoints > 1);
+  }
+
+  // Which segment to start on. A deep link always wins (?<data-a-query> picks
+  // A, ?<data-b-query> picks B); otherwise data-b-os="mac" picks B on a Mac.
+  // Detection only runs on first load (detect = true), never on a
+  // back/forward restore, so it can't undo a choice the visitor made.
+  // Runs before sync() so the matching pane is shown on first paint.
+  function preselect(root, detect) {
+    var radios = inputs(root);
+    if (radios.length < 2) return;
+    if (queryMatches(root.getAttribute('data-a-query'))) { radios[0].checked = true; return; }
+    if (queryMatches(root.getAttribute('data-b-query'))) { radios[1].checked = true; return; }
+    if (detect && root.getAttribute('data-b-os') === 'mac' && isMacDesktop()) {
+      radios[1].checked = true;
     }
   }
 
@@ -77,7 +95,7 @@
     Array.prototype.forEach.call(controls(), function (root) {
       if (root.hasAttribute('data-segmented-ready')) return;
       root.setAttribute('data-segmented-ready', '');
-      preselect(root);
+      preselect(root, true);
       sync(root);
       Array.prototype.forEach.call(inputs(root), function (input) {
         input.addEventListener('change', function () { sync(root); });
@@ -101,7 +119,7 @@
   window.addEventListener('pageshow', function (event) {
     if (!event.persisted) return;
     Array.prototype.forEach.call(controls(), function (root) {
-      preselect(root);
+      preselect(root, false);
       sync(root);
     });
   });

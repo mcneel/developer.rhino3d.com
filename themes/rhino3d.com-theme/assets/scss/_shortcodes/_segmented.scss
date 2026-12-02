@@ -12,17 +12,27 @@
 // styles itself independently of the others on the page.
 //
 
+$segmented-label-pad: 0.5rem;
+
 //
 // Container
 //
 .segmented-controls {
-  display: flex;
+  // WWW-3937: two equal columns as wide as the longer label, so a long selected
+  // label ("Rhinoを教える") grows the control instead of wrapping; 300px floor.
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: 0 auto;
+
+  // At the top of a card with the panes it switches below it (/support/'s
+  // Windows/Mac docs), leave room before the first pane's heading.
+  .rh-card-body > &:not(:last-child) { margin-bottom: 16px; }
   position: relative;
   overflow: hidden;
   transition: all 0.3s ease;
   max-width: 100%;
-  width: 300px;
+  width: max-content;
+  min-width: unquote("min(300px, 100%)");
   z-index: 0;
 
   border-radius: 0.5rem;
@@ -53,7 +63,7 @@
   align-items: center;
   text-align: center;
   cursor: pointer;
-  flex: 1 1 0px;
+  padding: 0 $segmented-label-pad;
   position: relative;
   z-index: 2;
   transition: inherit;
@@ -128,6 +138,17 @@
 }
 
 //
+// Segment icons (Aiconurl / Biconurl): a small picture before the label text.
+// rem, not em, so the icon keeps its size when the selected label's text grows.
+//
+.segmented-controls .segmented-icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-right: 0.375rem;
+}
+
+//
 // Link mode: the anchor fills its label so any click navigates. Inherits the
 // label's color (modern-style would paint anchors red).
 //
@@ -135,6 +156,10 @@
 .segmented-controls label a:hover {
   flex: 1 1 auto;
   align-self: stretch;
+  // Cover the label's padding too: a click there would check the radio and
+  // move the paddle without navigating.
+  margin: 0 (-$segmented-label-pad);
+  padding: 0 $segmented-label-pad;
   display: flex;
   align-items: center;
   justify-content: center;

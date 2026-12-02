@@ -1,0 +1,25 @@
+// Lato for modern_style pages, self-hosted (WWW-3890). head.html links this
+// stylesheet only on those pages, as it did the Google Fonts Lato before.
+//
+// Google Fonts still serves Lato 1.x, which lacks Czech č ř ě ů ď ť ň and
+// Turkish ğ ş, so those letters fell back to a system font in headings.
+// These are the unmodified LatoLatin 2.015 files from latofonts.com (the
+// author's Western + Central European cut), licensed under the SIL OFL:
+// static/webfonts/LatoLatin-OFL.txt. Only 400/700/900 are used.
+
+$lato-font-path: "../webfonts";
+
+@mixin lato-face($file, $weight) {
+  @font-face {
+    font-family: "Lato";
+    font-style: normal;
+    font-weight: $weight;
+    font-display: swap;
+    src: url("#{$lato-font-path}/#{$file}.woff2") format("woff2"),
+         url("#{$lato-font-path}/#{$file}.woff") format("woff");
+  }
+}
+
+@include lato-face("LatoLatin-Regular", 400);
+@include lato-face("LatoLatin-Bold", 700);
+@include lato-face("LatoLatin-Black", 900);

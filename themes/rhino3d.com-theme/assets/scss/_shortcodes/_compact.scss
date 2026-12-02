@@ -1,0 +1,15 @@
+// {{< compact size="small" >}}. Doubled class to outrank .modern-style's h4 and p.
+.compact.compact-small {
+  font-size: 15px;
+
+  :is(h3, h4, h5) {
+    margin: 0 0 8px;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  p {
+    margin: 0 0 6px;
+    font-size: inherit;
+  }
+}

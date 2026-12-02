@@ -1,25 +1,45 @@
-{{- $linktarget := $.Get "src" }}
-{{- $thumbsrc := $.Get "thumbnail" }}
-{{- $type := $.Get "type" | default "link" }}
-{{- $text := $.Get "text" | default .Inner }}
-<a class="linkcard" href="{{ $linktarget }}">
-    {{ if eq $type "link" }}
-    <img class="linkcard-icon" src="/images/linkcard/open-in-new.svg" />
-    {{else if eq $type "video" }}
-    <img class="linkcard-icon" src="/images/linkcard/play-circle-outline.svg" />
-    {{ else if or (eq $type "document") (eq $type "pdf") }}
-    <img class="linkcard-icon" src="/images/linkcard/file-document-outline.svg" />
-    {{ else if or (eq $type "package") (eq $type "zip") }}
-    <img class="linkcard-icon" src="/images/linkcard/file-download-outline.svg" />
-    {{ end }}
-    <table class="link-table">
-        <tr>
-            {{ if eq $type "document" }}
-            <td class="linkcard-image"><img class="no-popup thumbnail-skew" src="{{ $thumbsrc }}" /></td>
-            {{ else }}
-            <td class="linkcard-image"><img class="no-popup" src="{{ $thumbsrc }}" /></td>
-            {{ end }}
-            <td class="linkcard-info">{{ $text }}</td>
-        </tr>
-    </table>
-</a>
+{{- /*
+  link-card.html — a horizontal card: thumbnail beside a linked title, with an
+  icon for what the link opens (WWW-3692).
+
+    {{< link-card type="video" src="https://vimeo.com/58212839" thumbnail="ui.jpg" text="The Rhino User Interface" >}}
+
+  Required arguments:
+    src        link target
+
+  Optional arguments:
+    text       card title (default: the shortcode's inner text)
+    thumbnail  picture: a page resource name, a site path or a URL
+    type       link (default) | video | document | pdf | package | zip
+
+  Kept as a wrapper because the docs guides use it in every language; new
+  content can write the same card as card-container + row/column directly.
+  The box comes from partials/card-container.html, the body from
+  partials/card-page-body.html. Styles: assets/scss/_shortcodes/_card.scss.
+*/ -}}
+{{- $icons := dict "link" "fa-external-link-alt" "video" "fa-play-circle" "document" "fa-file-alt" "pdf" "fa-file-pdf" "package" "fa-file-download" "zip" "fa-file-archive" -}}
+{{- $type := .Get "type" | default "link" -}}
+{{- $error := "" -}}
+{{- if not .IsNamedParams -}}
+  {{- $error = "Not using named params." -}}
+{{- else if not (.Get "src") -}}
+  {{- $error = "src is a required parameter" -}}
+{{- else if not (isset $icons $type) -}}
+  {{- $error = printf "type=%q is not one of link, video, document, pdf, package, zip" $type -}}
+{{- end -}}
+{{- if $error -}}
+<span class="shortcode-error">Error: link-card: {{ $error }}<br>Shortcode usage: &lbrace;&lbrace;&lt; link-card src=[url] thumbnail=[image] type=[video|document|package] text=[title] &gt;&rbrace;&rbrace;</span>
+{{- else -}}
+{{- $link := .Get "src" -}}
+{{- with .Page.Resources.GetMatch $link }}{{ $link = .RelPermalink }}{{ end -}}
+{{- $thumbnail := .Get "thumbnail" | default "" -}}
+{{- with and $thumbnail (.Page.Resources.GetMatch $thumbnail) }}{{ $thumbnail = .RelPermalink }}{{ end -}}
+{{- partial "card-container.html" (dict
+      "inner" (partial "card-page-body.html" (dict
+        "link" $link
+        "title" (.Get "text" | default (trim .Inner " \t\r\n"))
+        "thumbnail" $thumbnail
+        "icon" (index $icons $type)
+        "side" "200px"))
+      "class" "rh-card-tile") -}}
+{{- end -}}

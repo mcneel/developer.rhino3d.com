@@ -38,3 +38,5 @@ other = "New"
 # Featured button and tag on Learn Pages
 [featured]
 other = "Featured"
+[what-youll-learn]
+other = "Czego się nauczysz"

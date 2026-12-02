@@ -1,0 +1,27 @@
+{{- /*
+  modern-hero-ctas.html — "Buy Rhino N" / "Download the evaluation" buttons
+  for the marketing pages (`page_options.modern_hero = "video"`: features and
+  stories), the same pair as the /9/ landing hero (WWW-3926). Rendered by
+  modern-guide.html at the top of the body, right under the hero; on load
+  modern-hero-video-scripts.html moves the row to just after the first block
+  of text (the page's opening paragraphs). Without JS, or on a page with no
+  text paragraph, it stays under the hero.
+
+  Buy goes to the latest version page's pricing band (/N/#price), the
+  evaluation to /downloadeval/. Labels are i18n strings (hero-cta-buy,
+  hero-cta-eval); N is site.Params.latestRhinoVersion.
+
+  Opt out per page with `page_options.hero_ctas = false`. Pages whose body
+  has no text never get them (see modern-guide.html), and the hero script
+  removes them when the hero doesn't get a feature video (Vimeo, <video> or
+  gif) — a page with a still image or no media keeps a plain banner.
+  Buttons are the {{< button >}} shortcode's pills (_button.scss); the row
+  layout is in _modern-style.scss (.modern-hero-ctas).
+*/ -}}
+{{- $version := string site.Params.latestRhinoVersion -}}
+{{- $buy := partial "resolve-link.html" (dict "page" . "url" (printf "/%s/" $version)) -}}
+{{- $eval := partial "resolve-link.html" (dict "page" . "url" "/downloadeval/") -}}
+<div class="modern-hero-ctas">
+  <a class="rh-button rh-button-primary" href="{{ $buy }}#price">{{ replace (i18n "hero-cta-buy") "[VERSION]" $version }}</a>
+  <a class="rh-button rh-button-secondary" href="{{ $eval }}">{{ i18n "hero-cta-eval" }}</a>
+</div>

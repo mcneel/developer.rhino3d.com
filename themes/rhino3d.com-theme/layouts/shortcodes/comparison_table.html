@@ -1,21 +1,48 @@
+{{- /*
+  comparison_table.html — the licensing-method comparison table. No params;
+  rows, columns and yes/no values come from data/licensecomparison.toml, and
+  every label is an i18n id, so the table translates with the site. A row
+  named in [data.notes] gets a "?" popover with that note.
 
-<div class='comparison_table'>
-    {{- $data := index $.Site.Data.licensecomparison -}}
-    {{- with $data -}}
-        <div class='label-column'>
-            <div class='header'>&nbsp;</div>
-            {{- range $data.data.rows -}}
-                <div class='label'>{{- i18n . -}}</div>
-                {{ end }}
-            </div>
-        {{- range $col_index, $col := .column -}}            
-            <div class='content-column'>
-                <div class='header'>{{- i18n .key -}}</div>
-                {{- range $data.data.rows -}}
-                <div class='status'>{{- if index $col . -}}<img src='/images/tick.png' class='micro' >{{- end -}}</div>
-                {{ end }}
-            </div>
-        {{ end }}
-    {{ end }}
-    </div>
-    
+    {{< comparison_table >}}
+
+  Styles: assets/scss/_partial/_comparison_table.scss.
+*/ -}}
+{{- with $.Site.Data.licensecomparison -}}
+{{- $rows := .data.rows -}}
+{{- $columns := .column -}}
+{{- $notes := .data.notes | default dict -}}
+<table class="comparison_table">
+  <caption class="sr-only">{{ i18n "lc_caption" }}</caption>
+  <thead>
+    <tr>
+      <td></td>
+      {{- range $columns }}
+      <th scope="col">{{ i18n .key }}</th>
+      {{- end }}
+    </tr>
+  </thead>
+  <tbody>
+    {{- range $row := $rows }}
+    <tr>
+      {{- with index $notes $row }}
+      {{- /* The site's hover card (.unfurl-link .tooltip.arrow-top, the one
+             on Rhino command links), anchored under the "?". The SCSS also
+             opens it on focus, so keyboard and tap work too. */ -}}
+      {{- $tip := printf "lc-note-%s-%d" (anchorize $row) $.Ordinal }}
+      <th scope="row">{{ i18n $row }} <span class="unfurl-link comparison_table-note"><button type="button" aria-label="{{ replace (i18n "lc_note_label") "[ROW]" (i18n $row) }}" aria-describedby="{{ $tip }}">?</button><span class="tooltip arrow-top" id="{{ $tip }}" role="tooltip">{{ i18n . }}</span></span></th>
+      {{- else }}
+      <th scope="row">{{ i18n $row }}</th>
+      {{- end }}
+      {{- range $columns }}
+      {{- if index . $row }}
+      <td><i class="fas fa-check" aria-hidden="true"></i><span class="sr-only">{{ i18n "lc_yes" }}</span></td>
+      {{- else }}
+      <td><span class="sr-only">{{ i18n "lc_no" }}</span></td>
+      {{- end }}
+      {{- end }}
+    </tr>
+    {{- end }}
+  </tbody>
+</table>
+{{- end -}}

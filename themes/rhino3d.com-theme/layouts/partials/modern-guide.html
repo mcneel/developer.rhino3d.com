@@ -8,7 +8,8 @@
   whenever `page_options.modern_style = true` — works for any page in any
   section. head.html loads the Lato/Roboto fonts off the same flag.
 */ -}}
-{{/* Hero mode: "video" (marketing hero, WWW-3572) / false (plain header, e.g.
+{{/* Hero mode: "video" (marketing hero, WWW-3572) / "landing" (full-bleed
+     photo hero for launch pages, modern-hero-landing.html) / false (plain header, e.g.
      a reference page where a full hero would be overkill) / anything else,
      including unset (the default light hero). Normalized to a string first —
      Hugo's eq/ne special-case nil but not mixed non-nil types (bool vs.
@@ -21,19 +22,35 @@
      feature-redesign2 never combined the two either (all of its pages set
      toc = false). So toc is simply not honored in video-hero mode, regardless
      of what the page's own page_options.toc says. */}}
-{{ $hasToc := and .Params.page_options.toc (ne $heroMode "video") }}
+{{/* Landing body: no centered column, so {{< landing-section >}} bands run
+     full width. On with the landing hero; page_options.landing_body = true
+     opts in under any other hero (e.g. /9/new-3/ keeps the light hero). */}}
+{{ $landingBody := or (eq $heroMode "landing") (eq .Params.page_options.landing_body true) }}
+{{ $hasToc := and .Params.page_options.toc (ne $heroMode "video") (not $landingBody) }}
 <div class="modern-guide">
   <div class="modern-progress"><div class="modern-progress__bar"></div></div>
   {{- if eq $heroMode "video" -}}
   {{- partial "modern-hero-video.html" . -}}
+  {{- else if eq $heroMode "landing" -}}
+  {{- partial "modern-hero-landing.html" . -}}
   {{- else if eq $heroMode "false" -}}
   {{- partial "modern-plain-header.html" . -}}
   {{- else -}}
   {{- partial "modern-hero.html" . -}}
   {{- end -}}
-  <div class="modern-guide__body{{ if not $hasToc }} modern-guide__body--no-toc{{ end }}">
+  <div class="modern-guide__body{{ if not $hasToc }} modern-guide__body--no-toc{{ end }}{{ if $landingBody }} modern-guide__body--landing{{ end }}">
     {{ if $hasToc }}{{ partial "modern-toc.html" . }}{{ end }}
     <main class="modern-style">
+      {{/* Phone stand-in for the TOC's top/bottom slots (the TOC is hidden at
+           ≤980px): subscribe.js moves a container="toc-…" widget here then.
+           Keep it free of whitespace — the CSS shows it only when filled. */}}
+      {{ if $hasToc }}<div id="toc-mobile-container" class="modern-guide__mobile-slot"></div>{{ end }}
+      {{/* Buy / evaluation buttons on marketing pages (WWW-3926); the hero
+           script moves them after the opening paragraphs. Skipped when the
+           body has no text (stub pages, or only a video that the hero takes),
+           where a lone button pair under the hero looks odd (RH-100138). */}}
+      {{ $hasText := ne (.Content | plainify | strings.TrimSpace) "" }}
+      {{ if and (eq $heroMode "video") (ne .Params.page_options.hero_ctas false) $hasText }}{{ partial "modern-hero-ctas.html" . }}{{ end }}
       {{/* Ported from feature-redesign2-body.html — no-op unless these
            frontmatter fields are set, so existing guide pages are unaffected. */}}
       {{ with .Page.Params.whats_new.in_v7 }}
@@ -43,7 +60,8 @@
 
       {{ .Content }}
 
-      {{ with .Page.Params.commands }}
+      {{/* `commands = [""]` (the archetype default) counts as no commands. */}}
+      {{ with .Page.Params.commands }}{{ if ne (delimit . "") "" }}
         {{- $docs_base_url := "https://docs.mcneel.com/rhino/" -}}
         {{- $docs_version_url := print $docs_base_url $.Site.Params.latestRhinoVersion -}}
         {{- $docs_help_url := print $docs_version_url "/help/" -}}
@@ -73,7 +91,7 @@
           {{ end }}
         </ul>
         {{- end }}
-      {{ end }}
+      {{ end }}{{ end }}
 
       {{ if and (not .Params.page_options.plain) (not .Params.page_options.hide_edit_button) }}
         {{- partial "edit_button.html" . -}}

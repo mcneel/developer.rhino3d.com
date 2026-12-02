@@ -1,7 +1,13 @@
+{{- /*
+  open-rhino.html — a link that opens a file in Rhino.
+  Positional: url, title, verb. Named: url, title, verb. Inner text replaces the title.
+  A file name is looked up in this page's bundle, then in the English bundle (WWW-3922).
+  A path that starts with "/" is from the site root.
+*/ -}}
 {{ $verb := "file/open" }}
 {{ $url := "" }}
 {{ $title := "Open in Rhino" }}
-{{ if .IsNamedParams }}    
+{{ if .IsNamedParams }}
     {{ if .Get "url"}}{{ $url =  .Get "url" }}{{ end }}
     {{ if .Get "verb"}}{{ $verb =  .Get "verb" }}{{ end }}
     {{ if .Get "title"}}{{ $title =  .Get "title" }}{{ end }}
@@ -15,7 +21,13 @@
 {{ end }}
 
 {{ if not (strings.HasPrefix $url "http") }}
-  {{ $url = printf "%s%s" .Page.Permalink $url }}
+  {{- /* Translated bundles do not have the files, so use the English copy. */ -}}
+  {{ $src := partial "resolve-image-src.html" (dict "Page" .Page "Destination" $url) }}
+  {{ if or (ne $src $url) (strings.HasPrefix $url "/") }}
+    {{ $url = $src | absURL }}
+  {{ else }}
+    {{ $url = printf "%s%s" .Page.Permalink $url }}
+  {{ end }}
 {{ end }}
 
-<a class="rhinoProtocol" href="{{ $url }}" data-verb="{{ $verb }}"/>{{ $title | .Page.RenderString }}</a>
+<a class="rhinoProtocol" href="{{ $url }}" data-verb="{{ $verb }}">{{ $title | .Page.RenderString }}</a>

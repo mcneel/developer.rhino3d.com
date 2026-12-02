@@ -21,6 +21,7 @@
   // gh-component, rhino-icon-link — all wrapped in <a>, sitting among text)
   // and unfurl card thumbnails are skipped; only standalone images qualify.
   var heroVideo = document.querySelector('.modern-hero-video__video');
+  var heroHasVideo = false; // set below; gates the buy/eval buttons (1c)
   if (heroVideo) {
     var isStandaloneImg = function (img) {
       // The image shortcode emits a bare <img> straight into the body.
@@ -28,16 +29,29 @@
         (img.parentElement === body || img.parentElement.textContent.trim() === '');
     };
     var firstMedia = null;
-    var candidates = body.querySelectorAll('.vimeo-embed, video, img');
+    // A beforeafter shortcode slider is moved as a whole (its slider initializes on
+    // window load, after this move); its own images and its print-only copy
+    // never qualify on their own.
+    var candidates = body.querySelectorAll('.vimeo-embed, .twentytwenty-container, video, img');
     for (var c = 0; c < candidates.length; c++) {
       var el = candidates[c];
-      if (el.tagName === 'IMG' && !isStandaloneImg(el)) continue;
+      // Images in a floated side column (div "float_right"/"float_left") or
+      // in a row's columns belong to a set; pulling one out leaves its
+      // caption and siblings behind (RH-100138, mesh-booleans).
+      if (el.tagName === 'IMG' &&
+          (!isStandaloneImg(el) ||
+           el.closest('.twentytwenty-container, .twentytwenty-container-print, .float_right, .float_left, .column'))) continue;
       // video.html wraps its <video> in .video-container; move the wrapper.
       firstMedia = el.tagName === 'VIDEO' ? (el.closest('.video-container') || el) : el;
       break;
     }
 
     if (firstMedia) {
+      // A feature video: Vimeo, <video>, or an animated gif — not a still
+      // or a before/after slider.
+      heroHasVideo = firstMedia.tagName === 'IMG'
+        ? /\.gif(\?|#|$)/i.test(firstMedia.getAttribute('src') || '')
+        : !firstMedia.classList.contains('twentytwenty-container');
       var oldParent = firstMedia.parentElement;
       heroVideo.appendChild(firstMedia);
       // Drop wrappers the move left empty (the markdown <p>, figure boxes).
@@ -91,6 +105,47 @@
       }
     };
     window.addEventListener('scroll', onCueScroll, { passive: true });
+  }
+
+  // ── 1c. Buy / evaluation buttons after the opening paragraphs ──────────
+  // WWW-3926: modern-hero-ctas.html renders the row at the top of the body;
+  // move it to just after the intro's first run of text paragraphs (or after
+  // the whole intro when it has none), so it closes the page's intro. Before
+  // step 2, so it lands in that intro's section.
+  // RH-100138: only pages that open with a feature video get them; drop the
+  // row when the hero has a still image or no media at all.
+  var ctas = body.querySelector(':scope > .modern-hero-ctas');
+  if (ctas && !heroHasVideo) {
+    ctas.remove();
+    ctas = null;
+  }
+  if (ctas) {
+    var isTextP = function (el) {
+      return el && el.tagName === 'P' && el.textContent.trim() !== '';
+    };
+    // Only the intro counts: the content before the first h2 (RH-100138).
+    var lastP = null, lastIntro = null;
+    for (var n = ctas.nextElementSibling; n; n = n.nextElementSibling) {
+      if (n.tagName === 'H2') break;
+      if (!lastP && isTextP(n)) lastP = n;
+      if (n.tagName !== 'SCRIPT' && n.tagName !== 'STYLE') lastIntro = n;
+    }
+    if (!lastP) {
+      // No intro paragraph (e.g. labels or images only): close the intro
+      // with the buttons, so they come after whatever it does have.
+      if (lastIntro) lastIntro.after(ctas);
+    } else {
+      var firstP = lastP;
+      while (isTextP(lastP.nextElementSibling)) lastP = lastP.nextElementSibling;
+      // A paragraph ending in a colon introduces what follows (usually a
+      // list): keep it with that, so the buttons go before it (RH-100138).
+      if (/[:：]\s*$/.test(lastP.textContent)) {
+        if (lastP === firstP) firstP.before(ctas);
+        else lastP.previousElementSibling.after(ctas);
+      } else {
+        lastP.after(ctas);
+      }
+    }
   }
 
   // ── 2. Split body content into alternating sections at each H2 ──────────
@@ -180,6 +235,30 @@
       }
       requestAnimationFrame(sizeHeroVimeo);
       window.addEventListener('resize', sizeHeroVimeo);
+
+      // Before/after slider: its images are absolutely positioned, so the
+      // container has no width of its own. Fit it to the slot by the before
+      // image's aspect ratio (height-primary, like the other hero media), then
+      // let twentytwenty recompute its height and handle position.
+      // (twentytwenty wraps the container in .twentytwenty-wrapper on init.)
+      function sizeHeroBeforeAfter() {
+        var ba = heroSlot.querySelector('.twentytwenty-container');
+        var img = ba && ba.querySelector('img');
+        if (!img || !img.naturalWidth) return;
+        var slotW = heroSlot.offsetWidth;
+        var slotH = heroSlot.offsetHeight;
+        if (!slotW || !slotH) return;
+        var ratio = img.naturalWidth / img.naturalHeight;
+        ba.style.width = Math.round(Math.min(slotW, slotH * ratio)) + 'px';
+        if (window.jQuery) window.jQuery(window).trigger('resize.twentytwenty');
+      }
+      var baImg = heroSlot.querySelector('.twentytwenty-container img');
+      if (baImg) {
+        if (baImg.complete) requestAnimationFrame(sizeHeroBeforeAfter);
+        else baImg.addEventListener('load', sizeHeroBeforeAfter);
+        window.addEventListener('load', sizeHeroBeforeAfter);
+        window.addEventListener('resize', sizeHeroBeforeAfter);
+      }
     }
   }
 

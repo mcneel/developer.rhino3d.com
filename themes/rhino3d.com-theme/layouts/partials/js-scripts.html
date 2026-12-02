@@ -31,7 +31,9 @@
 
 {{- if .Site.Params.supportsChat -}}
   {{- if not .Params.page_options.disableChat -}}
-    {{- if in "en es fr de it" $.Site.Language -}}
+    {{/*  Also on any page with a {{< chat-status >}} button, whatever its language;
+          the shortcode sets the flag while .Content renders above.  */}}
+    {{- if or (in "en es fr de it" $.Site.Language) (.Page.Store.Get "has_chat_status") -}}
       {{- partial "snapengage" . }}
     {{- end -}}
     {{- if in "kr" $.Site.Language -}}
@@ -75,11 +77,44 @@
 <script type="text/javascript" src="{{ (resources.Get "/script/subscribe.js" | resources.Fingerprint).Permalink }}"></script>
 {{- end -}}
 
+{{/*  {{< tabs >}}; the flag is set by the shortcode while .Content renders above.  */}}
+{{- if .Page.Store.Get "has_tabs" -}}
+<script type="text/javascript" src="{{ (resources.Get "/script/tabs.js" | resources.Fingerprint).Permalink }}"></script>
+{{- end -}}
+
 {{/*  {{< segmented >}} controls in pane mode; the flag is set by the shortcode
       while .Content renders above. Link-mode controls need no script.  */}}
 {{- if .Page.Store.Get "has_segmented" -}}
 <script type="text/javascript" src="{{ (resources.Get "/script/segmented.js" | resources.Fingerprint).Permalink }}"></script>
 {{- end -}}
+
+{{- if .Page.Store.Get "has_os_content" -}}
+<script type="text/javascript" src="{{ (resources.Get "/script/os-content.js" | resources.Fingerprint).Permalink }}"></script>
+{{- end -}}
+
+{{/*  {{< row random="N" >}}; the flag is set by the shortcode while .Content renders above.  */}}
+{{- if .Page.Store.Get "has_row_random" -}}
+<script type="text/javascript" src="{{ (resources.Get "/script/row-random.js" | resources.Fingerprint).Permalink }}"></script>
+{{- end -}}
+
+{{/*  {{< video-jump >}}; the flag is set by the shortcode while .Content renders above.  */}}
+{{- if .Page.Store.Get "has_video_jump" -}}
+<script type="text/javascript" src="{{ (resources.Get "/script/video-jump.js" | resources.Fingerprint).Permalink }}"></script>
+{{- end -}}
+
+{{/*  Self-hosted video players ({{< s3-video >}}, or {{< vimeo >}} for a video moved to S3); the flag is set by partials/s3-video.html.  */}}
+{{- if .Page.Store.Get "has_s3_video" -}}
+<script type="text/javascript" src="{{ (resources.Get "/script/s3-video.js" | resources.Fingerprint).Permalink }}"></script>
+{{- end -}}
+
+{{/*  {{< search-box filter="true" >}}; the flag is set by the shortcode while .Content renders above.  */}}
+{{- if .Page.Store.Get "has_search_filter" -}}
+<script type="text/javascript" src="{{ (resources.Get "/script/search-filter.js" | resources.Fingerprint).Permalink }}"></script>
+{{- end -}}
+
+{{/*  Scripts for features only one site has (e.g. sales, accounts); the site's
+      own layouts/partials/site-scripts.html replaces the theme's empty one.  */}}
+{{- partial "site-scripts.html" . }}
 
 {{- if .Params.page_options.check_for_updates -}}
 {{- partial "check-for-updates-js" . }}

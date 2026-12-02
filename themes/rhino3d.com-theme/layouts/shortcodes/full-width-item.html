@@ -1,0 +1,52 @@
+{{- /*
+  full-width-item.html — a band that spans the whole browser width from inside
+  the content column, with a gradient behind. With an image, the image sits
+  beside the text (left/right) or above/below it (top/bottom).
+
+    {{< full-width-item from="#b626b0" to="#32dd7f" angle="175deg" color="white" >}}
+    Some **markdown**
+    {{< /full-width-item >}}
+
+    {{< full-width-item image="editor.png" alt="Script Editor" image_side="left" >}}
+    Some **markdown**
+    {{< /full-width-item >}}
+
+  Optional arguments:
+    from        gradient start colour, any CSS colour   (default: #f2f2f2)
+    to          gradient end colour; same as from for a solid band
+                                                        (default: from)
+    angle       gradient direction, any CSS angle       (default: 180deg, top to bottom)
+    color       text colour, any CSS colour             (default: the page's own text colours)
+    image       file next to the page, or a site path   (default: none, text only)
+    image_url   link opened in a new tab on image click (default: none, not clickable)
+    alt         image description                       (default: empty)
+    image_side  "right", "left", "top" or "bottom"      (default: right)
+
+  On phones, left/right stack with the text first.
+  Styles: assets/scss/_shortcodes/_full-width-item.scss
+*/ -}}
+{{- $from := .Get "from" | default "#f2f2f2" -}}
+{{- $to := .Get "to" | default $from -}}
+{{- $angle := .Get "angle" | default "180deg" -}}
+{{- $color := .Get "color" -}}
+{{- $image := .Get "image" -}}
+{{- $side := .Get "image_side" | default "right" -}}
+{{- if not (in (slice "left" "right" "top" "bottom") $side) -}}
+  {{- errorf "full-width-item: image_side must be \"left\", \"right\", \"top\" or \"bottom\", got %q in %s" $side .Position -}}
+{{- end -}}
+{{- $style := printf "--full-width-item-bg: linear-gradient(%s, %s, %s);" $angle $from $to -}}
+{{- with $color }}{{ $style = printf "%s --full-width-item-fg: %s;" $style . }}{{ end -}}
+{{- $classes := slice "full-width-item" -}}
+{{- with $color }}{{ $classes = $classes | append "full-width-item--colored" }}{{ end -}}
+{{- with $image }}{{ $classes = $classes | append (printf "full-width-item--image-%s" $side) }}{{ end -}}
+<div class="{{ delimit $classes " " }}" style="{{ $style | safeCSS }}">
+  <div class="full-width-item-content">{{ .Inner | .Page.RenderString }}</div>
+  {{- with $image }}
+  {{- $src := . }}
+  {{- with $.Page.Resources.Get . }}{{ $src = .RelPermalink }}{{ end }}
+  {{- $img := printf `<img src="%s" alt="%s" loading="lazy">` (htmlEscape $src) (htmlEscape ($.Get "alt")) }}
+  <div class="full-width-item-image">
+    {{- with $.Get "image_url" }}<a href="{{ . }}" target="_blank" rel="noopener">{{ $img | safeHTML }}</a>{{ else }}{{ $img | safeHTML }}{{ end -}}
+  </div>
+  {{- end }}
+</div>

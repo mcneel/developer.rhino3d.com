@@ -1,0 +1,23 @@
+{{- /*
+  sidebar.html — a panel of secondary links (requirements, licensing,
+  documentation) beside a page's main content. Put it in a fixed-width
+  {{< column >}} of a {{< row >}}; when the row wraps on a narrow screen the
+  panel drops below the content. The panel sticks below the navbar while the
+  page scrolls, so leave the row at its default align (stretch): a top-aligned
+  column is only as tall as the panel and gives it nowhere to stick.
+
+    {{< row >}}
+    {{< column >}}…main content…{{< /column >}}
+    {{< column width="300px" >}}{{< sidebar >}}
+    ## Licensing
+    * [The Cloud Zoo](/docs/guides/licensing/cloud-zoo/)
+    {{< /sidebar >}}{{< /column >}}
+    {{< /row >}}
+
+  No params. Headings inside render as small labels so the panel reads as
+  secondary to the page. Styles: assets/scss/_shortcodes/_sidebar.scss.
+  Output has no blank lines so it can sit inside a column's markdown body.
+*/ -}}
+<aside class="page-sidebar">
+{{ .Inner | .Page.RenderString }}
+</aside>

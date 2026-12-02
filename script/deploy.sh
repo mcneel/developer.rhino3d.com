@@ -52,6 +52,15 @@ if [ $hugo_build_results = 0 ]
 then
     echo "Build succeeded!"
 
+    # Test files (theme tests/, tests/pages.yml, .site-tests/) must never be uploaded to S3 (WWW-3930).
+    leaked=$(find public \( -name node_modules -o -name .site-tests -o -name playwright-report \
+        -o -name test-results -o -name '*.spec.js' -o -name pages.yml \) -print -quit)
+    if [ -n "$leaked" ]
+    then
+        echo "Test files found in the build output ($leaked). Not deploying."
+        exit 1
+    fi
+
 else
     echo "Error Detected In Build!"
     exit 1

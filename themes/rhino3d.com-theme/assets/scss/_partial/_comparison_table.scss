@@ -1,61 +1,108 @@
-.comparison_table {
-    display:flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    text-align: center;
-    white-space: nowrap;
-    align-items: stretch;
-    vertical-align: middle;
+// Also listed under .modern-style so these rules beat that page style's
+// generic table rules (padding, alignment, font size).
+table.comparison_table,
+.modern-style table.comparison_table {
     width: 100%;
-    div {
-        display: table-cell;
-        border-collapse: collapse;
-    }
-    .content-column {
-        display: flex;
-        flex-direction: column;
-        align-items:stretch;
-        width: 15%;
-        min-width: 50px;
-        border-right: 1px solid #ddd;
-        &:last-of-type {
-            border-right: 0;
-        }
-    }
-    .label-column {
-        display: flex;
-        flex-direction: column;
-        display:flex;
-        align-items: right;
-        justify-content: center;
-        width: 38%;
-        min-width: 300px;
-    }
-    .header {
-        display:inline-block;
-        font-weight: 700;
-        clear:both;
-    }
-    .status {
-        display:block;
-        text-align: center;
-        height: 40px;
-        line-height: 40px;
-        img.micro {
-            height: 60%;
-            margin: 6px;
-        }
-        &:nth-child(even) {
-            background-color: #f5f5f5;
-        }
-    }
-    .label {
-        height: 40px;
-        line-height: 40px;
-        font-weight: 700;
-        text-align: right;
-        padding-right: 0.5em;
+    max-width: 760px;
+    margin: 1em 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+
+    th, td {
+        padding: 0.6em 0.5em;
         vertical-align: middle;
+        border: 0;
+    }
+    thead th {
+        font-weight: 700;
+        text-align: center;
+        vertical-align: bottom;
+    }
+    tbody th {
+        font-weight: 700;
+        text-align: left;
+    }
+    // Row notes: the "?" matches the {{< term >}} button; the card is the
+    // site's .unfurl-link hover tooltip (_custom.scss), also opened on focus
+    // so it works from the keyboard and by tap.
+    .comparison_table-note {
+        vertical-align: middle;
+
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.25em;
+            height: 1.25em;
+            margin-left: 0.25em;
+            padding: 0;
+            border: 1px solid currentColor;
+            border-radius: 50%;
+            background: transparent;
+            color: $global-link-color;
+            font-family: inherit;
+            font-size: 0.75em;
+            line-height: 1;
+            cursor: pointer;
+
+            &:hover {
+                background-color: rgba($global-link-color, 0.1);
+            }
+            &:focus-visible {
+                outline: 2px solid $global-link-color;
+                outline-offset: 1px;
+            }
+        }
+        // Notes sit in the first column, so the card hangs to the right of
+        // the "?" instead of centering on it, which ran off a phone's left
+        // edge.
+        .tooltip {
+            left: -10px;
+            width: 240px;
+            padding: 12px 14px;
+            line-height: 1.5;
+            transform: translateY(10px);
+
+            &:after {
+                left: 8px;
+            }
+        }
+        &:hover .tooltip,
+        &:focus-within .tooltip {
+            visibility: visible;
+            opacity: 1;
+            transform: none;
+        }
+    }
+    tbody td {
+        text-align: center;
+        color: $global-rhino-color;
+    }
+    tbody tr:nth-child(odd) {
+        background-color: $global-background-rhino-grid-color;
+    }
+    td + td, th + td, td + th, th + th {
+        border-left: 1px solid $global-light-grey;
+    }
+    // Label column gets the room; the four method columns share the rest.
+    tr > :first-child {
+        width: 40%;
+    }
+
+    @media only screen and (max-width: $global-mobile-maxwidth) {
+        // Auto layout lets each column shrink to its longest word, so
+        // headers wrap between words instead of letter by letter.
+        font-size: 14px;
+        table-layout: auto;
+
+        th, td {
+            padding: 0.5em 0.3em;
+        }
+        tr > :first-child {
+            width: auto;
+        }
+        thead th {
+            font-size: 13px;
+        }
     }
 }

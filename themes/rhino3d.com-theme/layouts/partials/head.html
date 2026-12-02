@@ -33,10 +33,17 @@
     <!-- Styles -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    {{ if .Params.page_options.modern_style }}
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Roboto:wght@300;400;500;700&family=Roboto+Mono&display=swap" rel="stylesheet">
+    {{ if partial "modern-style-on.html" . }}
+    {{- /* Lato is self-hosted: Google's Lato 1.x lacks Czech and Turkish letters (WWW-3890) */}}
+    {{ $lato := resources.Get "scss/lato.scss" | css.Sass | resources.Minify | resources.Fingerprint }}
+    <link rel="stylesheet" href="{{ $lato.Permalink }}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono&display=swap" rel="stylesheet">
     {{ else }}
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;200;300;400;500;600;700&family=Roboto+Mono&display=swap" rel="stylesheet">
+    {{ end }}
+    {{- /* Only pages with full-width bands pay for their font */}}
+    {{ if .HasShortcode "full-width-item" }}
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&display=swap" rel="stylesheet">
     {{ end }}
     <!-- Highlight.js https://highlightjs.readthedocs.io/en/latest/readme.html -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.5.1/styles/github.min.css">

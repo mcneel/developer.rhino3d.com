@@ -21,6 +21,8 @@
 // Neutrals run warm at the dark end (brand charcoal) and cool toward the
 // light end; red is the sparing accent (the "eye").
 // -----------------------------------------------------
+$rh-gray-50: #f5f6f8;
+
 .modern-guide {
   // Neutral ramp (warm charcoal -> cool off-white)
   --rh-gray-950: #1b1a18;
@@ -33,7 +35,7 @@
   --rh-gray-300: #c9cbce;
   --rh-gray-200: #dde0e5;
   --rh-gray-100: #e9ebef; // brand off-white
-  --rh-gray-50:  #f5f6f8;
+  --rh-gray-50:  #{$rh-gray-50};
   --rh-white:    #ffffff;
 
   // Rhino red — the accent
@@ -89,6 +91,8 @@
   padding-right: 0;
   padding-top: 0;
   margin-top: 68px;
+  // Covers the root grid (WWW-3777, see Hero) behind the transparent footer.
+  background-color: var(--rh-white, #fff);
 }
 
 .modern-guide {
@@ -140,12 +144,38 @@ $modern-hero-eyebrow-lh: 1.5;
 $modern-hero-eyebrow-gap: 18px;
 $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh + $modern-hero-eyebrow-gap;
 
-.modern-hero {
-  background: var(--rh-gray-50);
-  color: var(--rh-ink-body);
+// Flat 64px grid on the light-gray band, shared by .modern-hero and
+// .modern-hero-video__top. A mixin, not a placeholder: an @extend from inside
+// the @supports below would be hoisted out of it. Literal $rh-gray-50, not
+// the token: <html> uses it too, and the tokens are scoped to .modern-guide.
+// One 64px tile repeated via background-size, not repeating-linear-gradient:
+// Chrome drops/aliases the 1px stops of a repeating gradient over a large box
+// like <html>.
+@mixin modern-grid-bg {
+  background-color: $rh-gray-50;
   background-image:
-    repeating-linear-gradient(to right, rgba(0, 0, 0, 0.03) 0 1px, transparent 1px 64px),
-    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 0 1px, transparent 1px 64px);
+    linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+// WWW-3777: rubber-band overscroll reveals the root canvas, not page content
+// — anything positioned above the page top is clipped away. So the grid goes
+// on <html> itself, offset by the 68px navbar so its lines meet the band's.
+// .outerbox is made white (above) so it doesn't show elsewhere.
+// Not in WebKit (Safari, all iOS browsers): there the fixed navbar rides down
+// with the overscroll, so the gap opens above the navbar and must stay white.
+// `font: -apple-system-body` is the WebKit-only feature test.
+@supports not (font: -apple-system-body) {
+  html:has(.modern-hero, .modern-hero-video__top) {
+    @include modern-grid-bg;
+    background-position: 0 68px;
+  }
+}
+
+.modern-hero {
+  @include modern-grid-bg;
+  color: var(--rh-ink-body);
 
   &__inner { @extend %rh-inner; }
 
@@ -182,6 +212,9 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
     grid-template-columns: minmax(0, 1fr);
   }
 
+  // `[modern] compact = true`: about a third less padding above and below.
+  &--compact &__grid { padding: 22px 0; }
+
   &__eyebrow {
     margin: 0 0 $modern-hero-eyebrow-gap;
     font-family: var(--rh-font-mono);
@@ -201,6 +234,29 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
     letter-spacing: -0.02em;
     color: var(--rh-ink);
     text-wrap: balance;
+  }
+
+  // `[modern] icon` (WWW-3903): inline before the title text. A page's own
+  // artwork is cropped tight to its ink, so it's sized to the title's cap
+  // height and sits on the baseline: top flush with the capitals, bottom on
+  // the baseline, at 54px and 38px (≤980px) alike with no breakpoint of its own.
+  &__icon {
+    display: inline-block;
+    height: 0.73em; // fallback: Lato's cap height, for browsers without `cap`
+    height: 1cap;
+    width: auto;
+    margin-right: 0.3em;
+    vertical-align: baseline;
+  }
+
+  // Rhino command icons from the help carry their own padding, so they keep a
+  // full 1em box. -0.2em drops it to the same spot against the capitals as
+  // .modern-hero-video__icon (bottom 0.2em below the baseline, top 0.07em
+  // above the cap height), and it gets the same shadow.
+  &__icon--command {
+    height: 1em;
+    vertical-align: -0.2em;
+    filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.5));
   }
 
   &__lead {
@@ -371,6 +427,10 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
 
 .modern-guide__body--no-toc { grid-template-columns: minmax(0, 1fr); }
 
+// Where a TOC-slot widget (subscribe's container param) goes while the TOC is
+// hidden: top of the content. Only shown at ≤980px, and only when filled.
+.modern-guide__mobile-slot { display: none; }
+
 // -----------------------------------------------------
 // Table of contents — hairline rail, numbered items, single red active marker
 // -----------------------------------------------------
@@ -391,6 +451,24 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
     overflow: hidden;
     text-overflow: ellipsis;
     &:hover { color: var(--rh-ink); }
+  }
+
+  // Slots a shortcode can move itself into (e.g. subscribe's container param).
+  &__slot {
+    &:empty { display: none; }
+    &--top { margin-bottom: 20px; }
+    &--bottom { margin-top: 24px; }
+
+    .rh-subscribe-button {
+      font-size: 13px;
+      white-space: normal;
+      text-align: left;
+    }
+  }
+
+  // Leave room under the sticky TOC for a filled bottom slot.
+  &:has(.modern-toc__slot--bottom:not(:empty)) #TableOfContents {
+    max-height: calc(100vh - 210px);
   }
 
   #TableOfContents {
@@ -687,6 +765,14 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
         vertical-align: -2px;
       }
     }
+
+    // {{< new-label style=bullet >}} leading an item: the version badge is
+    // the bullet, as on classic pages, so drop the red dot.
+    > li:has(> .new-callout-bullet:first-child) {
+      padding-left: 0;
+      &::before { content: none; }
+      > .new-callout-bullet:first-child { margin-left: 0; }
+    }
   }
 
   // Inline code -> chip.
@@ -806,6 +892,16 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
     margin: 22px 0;
     border: 1px solid var(--rh-border);
     border-radius: 10px;
+  }
+
+  // Cross-fades ({{< image-fade >}}) — same vertical rhythm as figures. With
+  // captionBelow, the caption sits under the box and takes the bottom margin.
+  .imageFade {
+    margin: 22px 0;
+
+    & + .imageFade-caption-container {
+      margin: -12px 0 22px;
+    }
   }
 
   // Blockquotes -> quiet grey callout with a red rule.
@@ -938,6 +1034,14 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
       font-weight: 700;
       color: var(--rh-ink);
       border-bottom-color: var(--rh-gray-300);
+    }
+  }
+
+  // Shortcut tables — a table whose first column holds {{< keyboard >}} chips
+  // keeps that column on one line; authors break lines with <br> instead.
+  table:has(td:first-child .keyboard-btn) td:first-child {
+    @media only screen and (min-width: 576px) {
+      white-space: nowrap;
     }
   }
 }
@@ -1074,11 +1178,15 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
     padding-right: 24px;
   }
 
-  // On narrow screens the TOC collapses above the content rather than sticking.
-  .modern-toc {
-    position: static;
-    padding: 32px 0 0;
-    #TableOfContents { max-height: none; }
+  // On narrow screens the TOC is hidden, matching the legacy .toc (WWW-3750) —
+  // a long list would push the content below the fold.
+  .modern-toc { display: none; }
+  .modern-guide__mobile-slot:not(:empty) {
+    display: block;
+    margin-bottom: 24px;
+    text-align: center;
+    // .rh-button's right margin (for side-by-side buttons) would pull it off center.
+    .rh-subscribe-button { margin-right: 0; }
   }
 
   .modern-style { padding-top: 24px; }
@@ -1108,47 +1216,12 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
     flex-shrink: 0;
     position: relative;
     z-index: 0;
-    overflow: hidden;
-    background-color: var(--rh-gray-50);
+    @include modern-grid-bg;
     border-bottom: 1px solid;
     border-image: linear-gradient(to right, transparent, var(--rh-red-600) 25%, var(--rh-red-600) 75%, transparent) 1;
-
-    // Perspective grid — clipped to this band only
-    &::before {
-      content: '';
-      position: absolute;
-      top: -50%; bottom: -50%;
-      left: -50%; right: -50%;
-      z-index: 0;
-      background-image:
-        linear-gradient(rgba(0, 0, 0, 0.10) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 0, 0, 0.10) 1px, transparent 1px),
-        linear-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
-      background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
-      transform: perspective(600px) rotateY(-25deg) scaleX(0.6);
-      transform-origin: center center;
-    }
-
-    // Gradient overlay: solid left → transparent right, reveals grid on the right
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background: linear-gradient(
-        to right,
-        var(--rh-gray-50) 0%,
-        var(--rh-gray-50) 30%,
-        rgba(245, 245, 248, 0.8) 52%,
-        rgba(245, 245, 248, 0.2) 72%,
-        transparent 100%
-      );
-    }
   }
 
-  // Centered content wrapper — sits above the gradient overlay
+  // Centered content wrapper
   &__top-inner {
     @extend %rh-inner;
     position: relative;
@@ -1338,6 +1411,26 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
       pointer-events: none;
     }
 
+    // Before/after slider: width set by sizeHeroBeforeAfter() in
+    // modern-hero-video-scripts.html; images fill it, twentytwenty sets height.
+    // On init twentytwenty wraps the container in .twentytwenty-wrapper.
+    > .twentytwenty-wrapper {
+      flex: none;
+      max-width: 100%;
+    }
+
+    .twentytwenty-container {
+      max-width: 100%;
+      margin: 0;
+      border-radius: 0;
+      box-shadow: none;
+
+      img {
+        width: 100%;
+        height: auto;
+      }
+    }
+
     // GIF / static image: height-primary
     > img {
       height: 100%;
@@ -1419,10 +1512,16 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
     }
   }
 
+  // A floated side column (div "float_right") from the intro or an earlier
+  // band must not run into the next band (RH-100138, mesh-booleans): each
+  // band starts below earlier floats and contains its own.
+  clear: both;
+
   &--white { background: var(--rh-white); }
   &--gray  { background: var(--rh-gray-50); --video-frame: var(--rh-gray-50); }
 
   &__inner {
+    display: flow-root;
     max-width: 1180px;
     margin: 0 auto;
     padding: 72px 40px;
@@ -1451,6 +1550,24 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
   }
 }
 
+// Buy / evaluation buttons on marketing pages (partials/modern-hero-ctas.html,
+// WWW-3926): a quiet row, right-aligned under the opening paragraphs. The
+// pills themselves are .rh-button (_button.scss).
+.modern-style .modern-hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 28px 0 0;
+
+  // Not the last thing in its section: keep the usual gap to what follows.
+  &:not(:last-child) { margin-bottom: 28px; }
+
+  @media only screen and (max-width: 640px) {
+    justify-content: flex-start;
+  }
+}
+
 // In-body Vimeo/local-video embeds on a modern_style page — same hairline
 // framing as .modern-style's figures, so a marketing page's video content
 // doesn't look inconsistent with the rest of the unified prose system.
@@ -1464,6 +1581,12 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
     overflow: hidden;
 
     iframe { border-radius: 10px; }
+  }
+
+  // {{< image-accordion >}} media: same corners and hairline frame.
+  .image-accordion {
+    --ia-media-radius: 10px;
+    --ia-media-frame: var(--rh-border);
   }
 
   .local-video-embed video {

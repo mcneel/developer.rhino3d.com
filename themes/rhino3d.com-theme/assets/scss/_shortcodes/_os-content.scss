@@ -1,0 +1,16 @@
+// {{< win >}} / {{< mac >}}; os-content.js adds .os-mac to <html> on a Mac computer.
+.Rhino_Win {
+	display: contents;
+}
+
+.Rhino_Mac {
+	display: none;
+}
+
+.os-mac .Rhino_Win {
+	display: none;
+}
+
+.os-mac .Rhino_Mac {
+	display: contents;
+}

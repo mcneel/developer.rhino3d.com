@@ -16,7 +16,7 @@
     </nav>
     {{- end }}
     {{- with $m.eyebrow }}<p class="modern-plain-header__eyebrow">{{ . }}</p>{{ end }}
-    <h1 class="modern-plain-header__title">{{ .Title }}</h1>
+    <h1 class="modern-plain-header__title">{{ partial "page-title.html" .Title }}</h1>
     {{- $lead := or $m.lead .Description }}
     {{- with $lead }}<p class="modern-plain-header__lead">{{ . }}</p>{{ end }}
     {{- with $m.meta }}

@@ -14,6 +14,11 @@
     }
 </style>
 <a class="appstore-btn" href="{{ $link }}">
-    <img src="/images/appstore/{{.Page.Language}}.svg" alt="iOS App Store"/>
+    {{- /* Badges exist only for some languages; fall back to English. */ -}}
+    {{- $lang := .Page.Language.Lang -}}
+    {{- if and (not (resources.Get (printf "images/appstore/%s.svg" $lang))) (resources.Get "images/appstore/en.svg") -}}
+      {{- $lang = "en" -}}
+    {{- end }}
+    <img src="/images/appstore/{{ $lang }}.svg" alt="iOS App Store"/>
 </a>
 

@@ -26,6 +26,14 @@
                     columns.
     align           top | center | bottom | stretch (default) — vertical
                     alignment of the columns.
+    justify         start (default) | center | end | between — horizontal
+                    placement of the columns when they don't fill the row,
+                    e.g. a centered button: a width="auto" column in a
+                    justify="center" row.
+    random          1–9 — show that many of the row's columns, picked at
+                    random on each page load (a pool of quotes, say). Without
+                    JavaScript the first ones show. Script:
+                    assets/script/row-random.js.
 
   Styles: assets/scss/_core/_layout.scss (.flex-container). Output has no
   blank lines so a row can sit inside another shortcode's markdown body.
@@ -33,6 +41,8 @@
 {{- $wrap := "" -}}
 {{- $gap := "" -}}
 {{- $align := "" -}}
+{{- $justify := "" -}}
+{{- $random := "" -}}
 {{- if .IsNamedParams -}}
   {{- $wrap = .Get "wrap" | default "" -}}
   {{- if and (eq $wrap "") (eq (.Get "nowrap") "true") -}}
@@ -40,11 +50,14 @@
   {{- end -}}
   {{- $gap = .Get "gap" | default "" -}}
   {{- $align = .Get "align" | default "" -}}
+  {{- $justify = .Get "justify" | default "" -}}
+  {{- $random = .Get "random" | default "" -}}
 {{- end -}}
-{{- if or (not (in (slice "" "auto" "late" "tight") $wrap)) (not (in (slice "" "none" "small" "medium" "large") $gap)) (not (in (slice "" "top" "center" "bottom" "stretch") $align)) -}}
-<span class="shortcode-error">Error: row: wrap must be auto|late|tight, gap none|small|medium|large and align top|center|bottom|stretch.</span>
+{{- if or (not (in (slice "" "auto" "late" "tight") $wrap)) (not (in (slice "" "none" "small" "medium" "large") $gap)) (not (in (slice "" "top" "center" "bottom" "stretch") $align)) (not (in (slice "" "start" "center" "end" "between") $justify)) (and (ne $random "") (not (findRE `^[1-9]$` $random))) -}}
+<span class="shortcode-error">Error: row: wrap must be auto|late|tight, gap none|small|medium|large, align top|center|bottom|stretch and justify start|center|end|between; random is a number from 1 to 9.</span>
 {{- else -}}
-<div class="flex-container{{ if in (slice "late" "tight") $wrap }} flex-wrap-{{ $wrap }}{{ end }}{{ with $gap }} flex-gap-{{ . }}{{ end }}{{ with $align }} flex-align-{{ . }}{{ end }}">
+{{- if ne $random "" }}{{ .Page.Store.Set "has_row_random" true }}{{ end -}}
+<div class="flex-container{{ if in (slice "late" "tight") $wrap }} flex-wrap-{{ $wrap }}{{ end }}{{ with $gap }} flex-gap-{{ . }}{{ end }}{{ with $align }} flex-align-{{ . }}{{ end }}{{ with $justify }} flex-justify-{{ . }}{{ end }}"{{ with $random }} data-random="{{ . }}"{{ end }}>
 {{ .Inner | .Page.RenderString }}
 </div>
 {{- end -}}

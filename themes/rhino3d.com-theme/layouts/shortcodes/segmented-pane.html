@@ -1,0 +1,31 @@
+{{- /*
+  segmented-pane.html — one of the two panes a {{< segmented >}} control
+  switches between, so content needs no raw <div id> for them.
+
+    {{< segmented A="New License" Atarget="#pricing-new" B="Upgrade" Btarget="#pricing-upgrade" >}}
+    {{< segmented-pane id="pricing-new" >}} …markdown and shortcodes… {{< /segmented-pane >}}
+    {{< segmented-pane id="pricing-upgrade" hidden="true" >}} … {{< /segmented-pane >}}
+
+  Required arguments:
+    id      the id the control's Atarget / Btarget points at ("#<id>")
+
+  Optional arguments:
+    hidden  "true" for the pane that starts hidden (normally the B pane), so it
+            doesn't flash before assets/script/segmented.js runs. The script
+            shows and hides panes through the inline display style, so the
+            initial state has to be inline too.
+
+  Body: markdown; price-card, card-gallery and call-out are known to work.
+  Nested inside another shortcode that renders its body as markdown
+  (landing-section, tab, column), the body is handed through untouched and
+  rendered once by that parent: a second markdown pass turns price-card's
+  indented inline <style> into a code block and the cards lose their styling.
+*/ -}}
+{{- $id := .Get "id" | default "" -}}
+{{- if eq $id "" -}}
+<span class="shortcode-error">Error: segmented-pane needs <code>id</code>.<br>Shortcode usage: &lbrace;&lbrace;&lt; segmented-pane id="pricing-new" &gt;&rbrace;&rbrace; … &lbrace;&lbrace;&lt; /segmented-pane &gt;&rbrace;&rbrace;</span>
+{{- else -}}
+<div id="{{ $id }}" class="segmented-pane"{{ if eq (.Get "hidden") "true" }} style="display: none;"{{ end }}>
+{{ if .Parent }}{{ trim .Inner "\n" | safeHTML }}{{ else }}{{ .Page.RenderString (dict "display" "block") (trim .Inner "\n") }}{{ end }}
+</div>
+{{- end -}}

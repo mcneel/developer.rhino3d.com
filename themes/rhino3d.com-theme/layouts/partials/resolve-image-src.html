@@ -1,28 +1,48 @@
 {{- /*
   resolve-image-src.html
 
-  Resolves a markdown image destination (from a render-image hook) to a usable
-  src, with an English-bundle fallback for localized pages:
+  Resolves a markdown image destination (from a render-image hook), or any other
+  page-resource file name (open-rhino uses it for .3dm files), to a usable src,
+  with an English-bundle fallback for localized pages:
 
     1. A matching Page Resource in the current (possibly localized) page bundle.
     2. Otherwise, the matching Page Resource in the English translation's bundle.
        Images are usually bundled only in content/en/... and shared across the
        translated copies, so non-English pages would otherwise get a broken
        (404) image relative to their own /<lang>/... URL.
+    A "../other/pic.png" destination is looked up in the English copy of that
+    other bundle.
+
     3. Otherwise, the raw destination unchanged (external URLs, site-absolute
        "/..." paths, data: URIs, anchors, or pages without a bundle).
 
   Localized bundles win over English (step 1 before step 2), so language-specific
   screenshots are still preferred when present.
 
-  Call with the image render-hook context as the argument; returns the src string.
-  Expects .Page and .Destination on the context.
+  Call with the image render-hook context, or (dict "Page" .Page "Destination" $file),
+  as the argument; returns the src string.
 */ -}}
 {{- $dest := .Destination -}}
 {{- $src := $dest -}}
 {{- $rel := strings.TrimPrefix "./" $dest -}}
 {{- if and (not (strings.HasPrefix $rel "http")) (not (strings.HasPrefix $rel "/")) (not (strings.HasPrefix $rel "data:")) (not (strings.HasPrefix $rel "#")) -}}
-  {{- $res := .Page.Resources.GetMatch $rel -}}
+  {{- $res := false -}}
+  {{- if strings.HasPrefix $rel ".." -}}
+    {{- /* Another bundle ("../other/pic.png"), looked up in English, where the
+           images live. The file may sit in a subfolder of that bundle
+           (…/other/images/pic.png). */ -}}
+    {{- with .Page.File -}}
+      {{- $en := index (where site.Sites "Language.Lang" "en") 0 -}}
+      {{- $dir := path.Join "/" .Dir (path.Dir $rel) -}}
+      {{- with $en.GetPage $dir -}}
+        {{- $res = .Resources.GetMatch (path.Base $rel) -}}
+      {{- else with $en.GetPage (path.Dir $dir) -}}
+        {{- $res = .Resources.GetMatch (path.Join (path.Base $dir) (path.Base $rel)) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $res = .Page.Resources.GetMatch $rel -}}
+  {{- end -}}
   {{- if not $res -}}
     {{- range .Page.AllTranslations -}}
       {{- if eq .Language.Lang "en" -}}

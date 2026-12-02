@@ -1,0 +1,52 @@
+// {{< sidebar >}}: a panel of secondary links beside the main content.
+// Imported after _page/modern-style so these heading and list sizes win over
+// the page-level ones at equal specificity. Token fallbacks cover classic pages.
+.page-sidebar {
+  position: sticky;
+  top: 88px;
+  padding: 24px;
+  background: var(--rh-gray-50, #f7f7f7);
+  border: 1px solid var(--rh-border, #e5e5e5);
+  border-radius: 10px;
+  font-size: 15px;
+
+  h2, h3 {
+    margin: 28px 0 10px;
+    padding: 0;
+    border: 0;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--rh-ink-meta, #666);
+  }
+
+  > h2:first-child, > h3:first-child { margin-top: 0; }
+
+  // .modern-style's `ul:not(...)` margin outranks a bare `ul` here
+  ul,
+  .modern-style & ul { margin: 0; }
+
+  ul ul,
+  .modern-style & ul ul { margin-top: 8px; }
+
+  li {
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+
+  @media only screen and (max-width: 980px) {
+    position: static;
+    margin-top: 32px;
+  }
+}
+
+// Once the row wraps, the sidebar's fixed-width column takes the full line so
+// the panel lines up with the content above it.
+@media only screen and (max-width: 980px) {
+  .flex-container > div.column-fixed:has(> .page-sidebar) {
+    flex-basis: calc(100% - 2 * var(--flex-gutter));
+    width: auto;
+  }
+}

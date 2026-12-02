@@ -1,4 +1,33 @@
-{{- $src := path.Join .Page.File.Dir (.Get "src")}}
-{{with .Site.GetPage $src }}
+{{- /*
+  include-markdown.html — the content of another page, inline.
+
+    {{< include-markdown src="../eula/index.md" >}}
+    {{< include-markdown src="/sales-prototype/prices" page="host" >}}
+
+  src: path relative to this page's folder, or absolute from content/ when it starts with "/".
+  page: which page the included markdown renders as.
+    self (default) — as its own page: its shortcodes see its own front matter and
+                     links resolve from its folder; rendered once, reused everywhere.
+    host           — as part of this page: its shortcodes see this page's front
+                     matter (e.g. MCNEEL_REGION, so {{< price >}} and {{< region >}}
+                     follow the region copy) and links resolve from this page's
+                     folder. Falls back to English when the language has no translation.
+  The included file's front matter is never merged into this page's.
+*/ -}}
+{{- $src := .Get "src" -}}
+{{- $mode := .Get "page" | default "self" -}}
+{{- if not (in (slice "self" "host") $mode) }}{{ errorf "%s: include-markdown: page must be \"self\" or \"host\", got %q" .Position $mode }}{{ end -}}
+{{- $host := eq $mode "host" -}}
+{{- $path := cond (hasPrefix $src "/") $src (path.Join .Page.File.Dir $src) -}}
+{{- $p := site.GetPage $path -}}
+{{- if and $host (not $p) }}{{ $p = .Page.Sites.Default.GetPage $path }}{{ end -}}
+{{- with $p -}}
+{{- if $host -}}
+{{ $.Page.RenderString (dict "display" "block") .RawContent }}
+{{- else }}
+
 {{ .Content }}
-{{end}}
+{{ end -}}
+{{- else -}}
+{{- if $host }}{{ errorf "%s: include-markdown: no page %q" $.Position $path }}{{ end -}}
+{{- end -}}

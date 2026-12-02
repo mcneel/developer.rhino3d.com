@@ -5,7 +5,7 @@
   {{ end }}
   <div class="main-content {{ if not .Params.page_options.toc }}toc-no{{ if .Params.page_options.narrow }} toc-no-narrow{{ end }}{{ end }}">
     {{/* partial "breadcrumbs.html" . */}}    
-    <h1>{{ .Page.Title }}</h1>    
+    <h1>{{ partial "page-title.html" .Page.Title }}</h1>    
     <p>{{ partial "byline.html" . }}</p>
     {{.Content}}
     {{- partial "edit_button.html" . -}}

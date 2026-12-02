@@ -78,6 +78,14 @@ other = "新功能 {{ .Params.included_in.since }}"
 [New-in-N]
 other = "[VERSION] 新功能"
 
+# 功能页和案例页上的行动按钮（modern-hero-ctas.html）。
+# DO NOT TRANSLATE the [VERSION] placeholder.  它会由模板替换为正确的版本。
+[hero-cta-buy]
+other = "购买 Rhino [VERSION]"
+
+[hero-cta-eval]
+other = "下载试用版"
+
 [New-in-Rhino-7]
 other = "Rhino 7 新功能"
 
@@ -311,3 +319,5 @@ other = "全部"
 # 过滤学习页面上的文本字段
 [filter]
 other = "过滤..."
+[what-youll-learn]
+other = "学习内容"

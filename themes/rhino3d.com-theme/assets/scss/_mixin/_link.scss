@@ -18,3 +18,26 @@
     }
   }
 }
+
+// Call-to-action link: a link on its own as the last line, drawn bold with a
+// Font Awesome arrow that nudges right on hover ("Rhino for Architecture →").
+// Include on the <a>. Used by side-picture cards (_card.scss) and landing bands
+// (_modern-landing.scss).
+@mixin cta-link($ink, $accent, $ease: ease) {
+  font-weight: 700;
+  color: $ink;
+  text-decoration: none;
+
+  &::after {
+    @extend %fa-icon;
+    @extend .fas;
+    content: fa-content($fa-var-arrow-right);
+    margin-left: 8px;
+    font-size: 0.8em;
+    transition: transform 150ms $ease;
+  }
+
+  &:hover,
+  &:focus-visible { color: $accent; text-decoration: none; }
+  &:hover::after { transform: translateX(3px); }
+}

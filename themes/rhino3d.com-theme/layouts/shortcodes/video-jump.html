@@ -1,0 +1,46 @@
+{{- /*
+  video-jump.html — a "Watch this part" link that jumps a Vimeo player already
+  on the page to a set time and plays it. Put one under each heading of a
+  guide that follows a single long video, so readers can watch only the part
+  they are on without loading a player per section.
+
+    {{< vimeo id="1245880987" >}}
+    ...
+    ## Join the Two Sides
+
+    {{< video-jump time="16:14" >}}
+
+  Required arguments:
+    time   where to jump: "m:ss", "h:mm:ss", or plain seconds ("976").
+           Shown in the link as written.
+
+  Optional arguments:
+    video  the `name` given to the target {{< vimeo >}} on this page. Only
+           needed when the page has more than one video; without it the link
+           drives the first Vimeo player on the page.
+
+  A click scrolls the player into view, seeks and plays it through Vimeo's
+  postMessage API (script/video-jump.js, loaded only on pages that use this
+  shortcode). Without JavaScript, the link opens the video on vimeo.com at
+  that time, provided the {{< vimeo >}} comes before the link on the page.
+  Label: i18n key `video_jump`. Styles: assets/scss/_shortcodes/_video-jump.scss.
+*/ -}}
+{{- $time := .Get "time" | default "" -}}
+{{- if not $time -}}
+  {{- errorf "video-jump: missing required 'time' parameter in %s" .Position -}}
+{{- end -}}
+{{- $time = string $time -}}
+{{- if not (findRE `^(\d+:)?(\d+:)?\d+$` $time) -}}
+  {{- errorf "video-jump: 'time' must look like \"m:ss\", \"h:mm:ss\" or plain seconds, got %q in %s" $time .Position -}}
+{{- end -}}
+{{- $seconds := 0 -}}
+{{- range split $time ":" -}}
+  {{- $seconds = add (mul $seconds 60) (int (strings.TrimLeft "0" . | default "0")) -}}
+{{- end -}}
+{{- $video := .Get "video" | default "" -}}
+{{- $ids := .Page.Store.Get "vimeo_ids" | default dict -}}
+{{- $id := index $ids (cond (ne $video "") $video "_first") -}}
+{{- $href := "#" -}}
+{{- with $id }}{{ $href = printf "https://vimeo.com/%s#t=%ds" . $seconds }}{{ end -}}
+{{- .Page.Store.Set "has_video_jump" true -}}
+<p class="video-jump"><a class="video-jump__link" href="{{ $href }}" data-video-jump-time="{{ $seconds }}"{{ with $video }} data-video-jump-video="{{ . }}"{{ end }}><i class="fas fa-play-circle" aria-hidden="true"></i> {{ i18n "video_jump" }} <span class="video-jump__time">({{ $time }})</span></a></p>

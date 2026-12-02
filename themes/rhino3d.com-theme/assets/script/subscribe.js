@@ -14,8 +14,9 @@
  *     site login and comes back to this page with ?subscribe=<maillist>:<id>,
  *     which finishes the subscription on arrival (the legacy ?subscribe=1
  *     still works and means "every list on the page");
- *   - honours the legacy `container` param by moving the widget into that
- *     element (the TOC's top/bottom slots).
+ *   - honours the `container` param by moving the widget into that element
+ *     (the TOC's top/bottom slots) while the TOC shows; with the TOC hidden
+ *     it goes to #toc-mobile-container (modern_style) or stays in place.
  *
  * Every visible string lives in the shortcode's markup; the script only
  * switches data-state and the error line's hidden attribute.
@@ -112,10 +113,35 @@
         var loginButton = root.querySelector('.rh-subscribe-login');
         var closeButton = root.querySelector('.rh-subscribe-dialog-close');
 
-        // Legacy `container` param: move the whole widget into that element.
+        // `container` param: move the whole widget into that element (a TOC
+        // slot) while the TOC is rendered. When it's hidden (small screens),
+        // use the modern page's #toc-mobile-container at the top of the
+        // content, or else put the widget back where it was written.
+        // Re-checked on resize, so rotating a tablet moves it back and forth.
         var containerId = root.getAttribute('data-container');
         var container = containerId && document.getElementById(containerId);
-        if (container) container.appendChild(root);
+        if (container) {
+            var home = document.createComment('rh-subscribe');
+            root.parentNode.insertBefore(home, root);
+            var mobile = document.getElementById('toc-mobile-container');
+            var place = function () {
+                var tocShown = container.parentElement && container.parentElement.getClientRects().length;
+                if (tocShown) {
+                    if (root.parentNode !== container) container.appendChild(root);
+                } else if (mobile) {
+                    if (root.parentNode !== mobile) mobile.appendChild(root);
+                } else if (home.nextSibling !== root) {
+                    home.parentNode.insertBefore(root, home.nextSibling);
+                }
+            };
+            var queued = false;
+            place();
+            window.addEventListener('resize', function () {
+                if (queued) return;
+                queued = true;
+                window.requestAnimationFrame(function () { queued = false; place(); });
+            });
+        }
 
         function setState(state) {
             root.setAttribute('data-state', state);
@@ -152,6 +178,10 @@
         function askToSignIn() {
             if (dialog && typeof dialog.showModal === 'function') {
                 dialog.showModal();
+                // showModal() focuses the close button, which then opens with a
+                // focus ring on it; start on the dialog itself instead (Tab still
+                // reaches the buttons).
+                dialog.focus();
             } else {
                 login();   // no <dialog> support: go straight to sign-in
             }

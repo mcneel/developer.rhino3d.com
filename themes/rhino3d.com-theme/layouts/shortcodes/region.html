@@ -1,18 +1,24 @@
-{{- if $.Page.Params.MCNEEL_REGION -}}
-    {{- if eq (.Get 0) ($.Page.Params.MCNEEL_REGION) -}}
-        {{- .Inner | .Page.RenderString -}}
-    {{- end -}}
-    {{- /* temporary fix to make japan region show asia content. */ -}}
-    {{- if eq (.Get 0) "ASIA" -}}
-        {{- if eq ($.Page.Params.MCNEEL_REGION) "JAPAN" -}}
-            {{- .Inner | .Page.RenderString -}}
-        {{- end -}}
-    {{- end -}}
+{{- /*
+  region.html — show the body only on the matching sales region's copy of the
+  page (script/regionize.sh makes one copy per region at deploy).
+
+    {{< region "NAPA" >}}…{{< /region >}}
+    {{< region "NAPA LATA ASIA" >}}…{{< /region >}}
+
+  Param: space-separated list of NAPA, EMEA, LATA, ASIA, JAPAN.
+  JAPAN copies also show ASIA blocks, unless the page has JAPAN blocks of its own.
+  Without a region (dev builds with no MCNEEL_REGION), every block shows; under
+  hugo server each is outlined and labelled (partials/dev-region-wrap.html).
+*/ -}}
+{{- $want := split (.Get 0) " " -}}
+{{- $region := .Page.Params.MCNEEL_REGION | default (getenv "MCNEEL_REGION") -}}
+{{- $japanFallback := and (eq $region "JAPAN") (in $want "ASIA") (not (findRE `region\s+"[^"]*JAPAN` .Page.RawContent 1)) -}}
+{{- .Page.Store.Set "uses_region" true -}}
+{{- if or (eq $region "") (in $want $region) $japanFallback -}}
+{{- $out := .Inner | .Page.RenderString -}}
+{{- if and hugo.IsServer (eq $region "") -}}
+{{- partial "dev-region-wrap.html" (dict "html" $out "label" (.Get 0)) -}}
 {{- else -}}
-    {{- if eq (.Get 0) (getenv "MCNEEL_REGION") -}}
-        {{- .Inner | .Page.RenderString -}}
-    {{- end -}}
-    {{- if eq "" (getenv "MCNEEL_REGION") }}
-        {{- .Inner | .Page.RenderString -}}
-    {{- end -}}
+{{- $out -}}
+{{- end -}}
 {{- end -}}

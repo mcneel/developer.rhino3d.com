@@ -1,0 +1,79 @@
+// {{< search-box >}}
+.rh-search-box {
+  display: flex;
+  max-width: 680px;
+  margin: 0 0 8px;
+  overflow: hidden;
+  border: 1px solid #cccccc;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+
+  // wide="true": span the column so the field lines up with the cards below.
+  &.rh-search-box--wide { max-width: none; }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 14px 16px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 17px;
+    outline: none;
+  }
+
+  button {
+    flex: none;
+    padding: 0 22px;
+    border: 0;
+    background: var(--rh-red-600, #{$global-link-color});
+    color: #ffffff;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 160ms ease;
+
+    &:hover,
+    &:focus-visible { background: var(--rh-red-500, #d11a1a); }
+  }
+
+  &:focus-within { border-color: var(--rh-red-600, #{$global-link-color}); }
+
+  // filter="true": filters as you type, so no button; icon on the left.
+  &.rh-search-box--filter {
+    align-items: center;
+
+    i {
+      flex: none;
+      padding-left: 14px;
+      color: #999999;
+    }
+
+    input {
+      padding: 9px 12px 9px 10px;
+      font-size: 15px;
+    }
+  }
+}
+
+// filter="true": shown in place of the cards when none matches.
+.rh-search-box__empty {
+  margin: 16px 0 0;
+  padding: 32px 16px;
+  border: 1px dashed #cccccc;
+  border-radius: 8px;
+  color: #666666;
+  font-size: 17px;
+  text-align: center;
+
+  &[hidden] { display: none; }
+
+  i {
+    display: block;
+    margin-bottom: 8px;
+    color: #bbbbbb;
+    font-size: 28px;
+  }
+}

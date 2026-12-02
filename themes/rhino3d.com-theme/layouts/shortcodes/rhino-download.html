@@ -1,16 +1,16 @@
-{{/* 
+{{- /* 
 Download link shortcode. Accepts params in any order.
 {{< rhino-download >}}
 {{< rhino-download evaluation >}}
 {{< rhino-download commercial >}}
 {{< rhino-download commercial 6 mac >}}
 {{< rhino-download wip >}}
-*/}}
+*/ -}}
 
 {{- $.Scratch.Set "product" "Rhino" -}}
 {{- $.Scratch.Set "version" (string .Site.Params.latestRhinoVersion) -}}
-{{- $.Scratch.Set "platform" "both" -}} {{/* "windows" | "mac" | "both" */}}
-{{- $.Scratch.Set "type" "evaluation" -}} {{/* "wip" | "beta" | "commercial" | "evaluation" */}}
+{{- $.Scratch.Set "platform" "both" -}} {{- /* "windows" | "mac" | "both" */ -}}
+{{- $.Scratch.Set "type" "evaluation" -}} {{- /* "wip" | "beta" | "commercial" | "evaluation" */ -}}
 {{- $.Scratch.Set "error" false -}}
 {{- $.Scratch.Set "error_message" "" -}}
 {{- if .IsNamedParams -}}
@@ -18,8 +18,8 @@ Download link shortcode. Accepts params in any order.
     {{- if .Get "platform" -}}{{- $.Scratch.Set "platform" (.Get "platform") -}}{{- end -}}
     {{- if .Get "type" -}}{{- $.Scratch.Set "type" (.Get "type") -}}{{- end -}}
 {{- else -}}
-    {{/* Allow positional params in any order, so we don't have to explicitly specify version just to set edition */}}
-    {{ range $val := .Params }}
+    {{- /* Allow positional params in any order, so we don't have to explicitly specify version just to set edition */ -}}
+    {{- range $val := .Params }}
         {{- if $val -}}
             {{- if in "windows mac both" $val}}{{- $.Scratch.Set "platform" $val -}}
             {{- else if in "wip beta evaluation commercial" $val -}}{{- $.Scratch.Set "type" $val -}}
@@ -29,7 +29,7 @@ Download link shortcode. Accepts params in any order.
     {{- end -}}
 {{- end -}}
 
-{{/* Input validation */}}
+{{- /* Input validation */ -}}
 {{- if ne (string ($.Scratch.Get "version")) (string (int ($.Scratch.Get "version")))  -}}
     {{- $.Scratch.Set "error" true -}}
     {{- $.Scratch.Set "error_message" (printf "Bad version: '%s' '%T'" ($.Scratch.Get "version") (printf "%T" ($.Scratch.Get "version"))) -}}
@@ -46,11 +46,11 @@ Download link shortcode. Accepts params in any order.
 {{- if ($.Scratch.Get "error") -}}
 <span class="shortcode-error">Error: {{ $.Scratch.Get "error_message" }}<br>Shortcode usage: &lbrace;&lbrace;&lt; rhino-download version=[integer] platform=[windows | mac | both] type=[wip | beta | commercial | evaluation] &gt;&rbrace;&rbrace; <br/>or: &lbrace;&lbrace;&lt; rhino-download &gt;&rbrace;&rbrace; defaults to version=latest platform=both type=commercial</span>
 {{- else -}}
-    {{/* If version is greater than latestRhinoVersion, use WIP path */}}
+    {{- /* If version is greater than latestRhinoVersion, use WIP path */ -}}
     {{- if gt (int ($.Scratch.Get "version")) (int .Site.Params.latestRhinoVersion) -}}
         {{- $.Scratch.Set "type" "wip" -}}
     {{- end -}}
-    {{/* Construct appropriate URLs */}}
+    {{- /* Construct appropriate URLs */ -}}
     {{- if eq ($.Scratch.Get "type") "wip" -}}
         {{- $.Scratch.Set "url_both" "https://www.rhino3d.com/download/rhino/wip/" -}}
         {{- $.Scratch.Set "url_windows" "https://www.rhino3d.com/download/rhino-for-windows/wip/" -}}
@@ -73,7 +73,7 @@ Download link shortcode. Accepts params in any order.
         {{- $.Scratch.Set "edition_name" "Evaluation" }}
     {{- end -}}
 
-    {{/* Select proper URL and localized template */}}
+    {{- /* Select proper URL and localized template */ -}}
     {{- if (eq ($.Scratch.Get "platform") "both") -}}
         {{- $.Scratch.Set "link" (printf "<a href='%s'>" ($.Scratch.Get "url_both")) -}}
         {{- $.Scratch.Set "template" (i18n "Download-Rhino-Both") }}
@@ -87,7 +87,7 @@ Download link shortcode. Accepts params in any order.
         {{- end -}}
     {{- end -}}        
 
-    {{/* Search and Replace in template to construct final localized links */}}
+    {{- /* Search and Replace in template to construct final localized links */ -}}
     {{- $.Scratch.Set "result" (replace ($.Scratch.Get "template") "[PRODUCT]" ($.Scratch.Get "product")) }}
     {{- $.Scratch.Set "result" (replace ($.Scratch.Get "result") "[VERSION]" ($.Scratch.Get "version")) }}
     {{- $.Scratch.Set "result" (replace ($.Scratch.Get "result") "[TYPE]" ($.Scratch.Get "edition_name")) }}
@@ -96,6 +96,6 @@ Download link shortcode. Accepts params in any order.
     {{- $.Scratch.Set "result" (replace ($.Scratch.Get "result") "Mac" "<span class='platform-icon'><i class='fab fa-apple'></i></span> Mac" ) }}
     {{- $.Scratch.Set "result" (replace ($.Scratch.Get "result") "[/LINK]" "</span></a>") }}
 
-    {{ $.Scratch.Get "result" | .Page.RenderString }}
+    {{- $.Scratch.Get "result" | .Page.RenderString -}}
 
 {{- end -}}

@@ -1,35 +1,43 @@
 {{- /*
-  rhino-cards.html — a grid of course / tutorial cards fetched in the browser
-  from a card feed (card.v1.json, WWW-3633) and rendered by the <rhino-cards>
-  web component that mcneel/rhino3d.com-vue publishes at
-  /webcomponents/v1/rhino-cards.mjs (WWW-3607, WWW-3610, WWW-3611, WWW-3619).
+  rhino-cards.html — a grid or a scrolling row of course / tutorial cards
+  fetched in the browser from the Learn API or a card feed (card.v1.json,
+  WWW-3633) and rendered by the <rhino-cards> web component that
+  mcneel/rhino3d.com-vue publishes at /webcomponents/v1/rhino-cards.mjs
+  (WWW-3607, WWW-3610, WWW-3611, WWW-3619, WWW-3737).
   The cards use the card-container look from this theme; the component brings
   its own filter bar, search box and pager. This shortcode is only the shell:
   it validates the params, emits the element and loads the script once per
   page (partials/rhino-cards-script.html).
 
-    {{< rhino-cards src="https://…/courses.json" type="course" columns="3" limit="6" >}}
+    {{< rhino-cards api="courses" design="row" >}}
     Loading courses…
     {{< /rhino-cards >}}
 
-    {{< rhino-cards src="https://…/tutorials.json" type="tutorial" filters="true" search="true" checks="true" url-sync="true" pagination="pages" page-size="12" >}}
+    {{< rhino-cards api="tutorials" filters="true" search="true" checks="true" url-sync="true" pagination="pages" count="12" >}}
     Loading tutorials…
     {{< /rhino-cards >}}
 
-  Params: src        — required. URL of the card feed (absolute, or a path on
-                       this site).
-          type       — course | tutorial | text | link | all (default all):
-                       which cards of the feed to show.
-          columns    — 1–6 (default 3).
+  Params: api        — a Learn API list: "tutorials" or "courses" (resolved
+                       against [params] learnApiURL), or an absolute URL.
+                       Filters, search and paging run on the server.
+          src        — instead of api: URL of a whole card feed (absolute, or
+                       a path on this site), filtered in the browser.
+          type       — src only. course | tutorial | text | link | all
+                       (default all): which cards of the feed to show.
+          design     — grid (default) | row: one horizontally scrolling row
+                       with arrows.
+          count      — grid: cards per page (default 12). row: cards in view
+                       (default 3).
+          columns    — grid only. 1–6 (default 3).
           limit      — at most this many cards.
-          pagination — none | pages | load-more: everything at once, a
-                       numbered pager, or a button that appends the next
-                       page. Default pages when page-size is given.
-          page-size  — cards per page (default 12).
+          pagination — grid only. none | pages | load-more: everything at
+                       once, a numbered pager, or a button that appends the
+                       next page. Default pages when count is given.
           filters    — "true" for the five dropdowns (duration, level, topic,
                        format, industry) or a comma list of those names.
           search     — "true": search box (needs filters).
-          checks     — "true": the regional / legacy / developer checkboxes.
+          checks     — "true": the regional / legacy / developer checkboxes
+                       (only legacy with api).
           url-sync   — "true": filters and page mirrored into the address bar.
                        One such element per page.
           featured   — "true": only cards flagged in the feed.
@@ -39,16 +47,21 @@
   The language is passed from the page (.Site.Language.Lang); the component
   maps it to its own translations. Documented in content/en/admin/style-guide.
 */ -}}
+{{- $api := .Get "api" | default "" -}}
 {{- $src := .Get "src" | default "" -}}
 {{- $type := .Get "type" | default "all" -}}
 {{- $columns := .Get "columns" | default "3" -}}
 {{- $filters := .Get "filters" | default "" -}}
 {{- $errors := slice -}}
-{{- if eq $src "" }}{{ $errors = $errors | append "src is required" }}{{ end -}}
+{{- if eq (eq $api "") (eq $src "") }}{{ $errors = $errors | append "give api or src, not both" }}{{ end -}}
+{{- if and (ne $api "") (not (strings.Contains $api "://")) -}}
+  {{- with site.Params.learnApiURL }}{{ $api = printf "%s/%s" (strings.TrimSuffix "/" .) $api }}{{ else }}{{ $errors = $errors | append (printf "api=%q needs [params] learnApiURL" $api) }}{{ end -}}
+{{- end -}}
 {{- if not (in (slice "course" "tutorial" "text" "link" "all") $type) }}{{ $errors = $errors | append (printf "type=%q (course, tutorial, text, link or all)" $type) }}{{ end -}}
 {{- if not (in (slice "1" "2" "3" "4" "5" "6") $columns) }}{{ $errors = $errors | append (printf "columns=%q (1–6)" $columns) }}{{ end -}}
+{{- with .Get "design" }}{{ if not (in (slice "grid" "row") .) }}{{ $errors = $errors | append (printf "design=%q (grid or row)" .) }}{{ end }}{{ end -}}
 {{- with .Get "pagination" }}{{ if not (in (slice "none" "pages" "load-more") .) }}{{ $errors = $errors | append (printf "pagination=%q (none, pages or load-more)" .) }}{{ end }}{{ end -}}
-{{- range $name := slice "limit" "page-size" -}}
+{{- range $name := slice "limit" "count" -}}
   {{- with $.Get $name }}{{ if not (findRE `^[0-9]+$` .) }}{{ $errors = $errors | append (printf "%s=%q (a whole number)" $name .) }}{{ end }}{{ end -}}
 {{- end -}}
 {{- range $name := slice "search" "checks" "url-sync" "featured" "new-tab" -}}
@@ -67,13 +80,14 @@
        safe to emit as-is. Boolean attributes are present when "true". */ -}}
 {{- $attrs := slice -}}
 {{- with .Get "limit" }}{{ $attrs = $attrs | append (printf "limit=\"%s\"" .) }}{{ end -}}
+{{- with .Get "design" }}{{ $attrs = $attrs | append (printf "design=\"%s\"" .) }}{{ end -}}
 {{- with .Get "pagination" }}{{ $attrs = $attrs | append (printf "pagination=\"%s\"" .) }}{{ end -}}
-{{- with .Get "page-size" }}{{ $attrs = $attrs | append (printf "page-size=\"%s\"" .) }}{{ end -}}
+{{- with .Get "count" }}{{ $attrs = $attrs | append (printf "count=\"%s\"" .) }}{{ end -}}
 {{- if eq $filters "true" }}{{ $attrs = $attrs | append "filters" }}{{ else if and (ne $filters "") (ne $filters "false") }}{{ $attrs = $attrs | append (printf "filters=\"%s\"" (replace $filters " " "")) }}{{ end -}}
 {{- range $name := slice "search" "checks" "url-sync" "featured" "new-tab" -}}
   {{- if eq ($.Get $name) "true" }}{{ $attrs = $attrs | append $name }}{{ end -}}
 {{- end -}}
-<rhino-cards src="{{ $src }}" type="{{ $type }}" lang="{{ .Site.Language.Lang }}" columns="{{ $columns }}"{{ with $attrs }} {{ delimit . " " | safeHTMLAttr }}{{ end }}>
+<rhino-cards {{ if $api }}api="{{ $api }}"{{ else }}src="{{ $src }}"{{ end }} type="{{ $type }}" lang="{{ .Site.Language.Lang }}" columns="{{ $columns }}"{{ with $attrs }} {{ delimit . " " | safeHTMLAttr }}{{ end }}>
 {{- with trim .Inner " \t\r\n" }}
 {{ $.Page.RenderString (dict "display" "block") . }}
 {{- end }}

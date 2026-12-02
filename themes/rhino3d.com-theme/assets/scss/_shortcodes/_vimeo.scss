@@ -1,0 +1,9 @@
+// {{< vimeo >}} for a video moved to S3: the shared s3-video player sits in the
+// .vimeo-embed box, which already gives the page's frame (corners, border,
+// shadow). The doubled class beats page-wide `video` rules (modern_style frames
+// every content video with margin, border and radius), which would frame it twice.
+.vimeo-embed.vimeo-embed-s3 video {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}

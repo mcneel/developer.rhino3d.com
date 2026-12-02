@@ -78,6 +78,14 @@ other = "{{ .Params.included_in.since }} の新機能"
 [New-in-N]
 other = "[VERSION] の新機能"
 
+# Call-to-action buttons on feature and story pages (modern-hero-ctas.html).
+# DO NOT TRANSLATE the [VERSION] placeholder.  It gets replaced with the correct version by a template.
+[hero-cta-buy]
+other = "Rhino [VERSION]を購入"
+
+[hero-cta-eval]
+other = "評価版をダウンロード"
+
 [New-in-Rhino-7]
 other = "Rhino 7 の新機能"
 
@@ -92,7 +100,7 @@ other = "Bob ❤️s Revit 😘"
 
 # This is optionally shown as a header in some feature pages
 [new-in-rhino-7]
-other = "Rhino 7の 新機能"
+other = "Rhino 7 の新機能"
 
 # context: the bylines that sometimes show up under the title of a page.  Such as "by Scott Davidson..."
 [by]
@@ -311,3 +319,24 @@ other = "すべて"
 # Filter textfield on Learn Pages
 [filter]
 other = "フィルタ..."
+
+# {{< subscribe >}} shortcode (WWW-3622)
+[subscribe]
+other = "購読"
+
+[subscribed]
+other = "購読中"
+
+[subscribe-failed]
+other = "問題が発生しました。もう一度やり直してください。"
+
+[subscribe-sign-in-message]
+other = "このメーリングリストを購読するには、Rhinoアカウントにサインインしてください。"
+
+[sign-in-button]
+other = "サインイン"
+
+[close]
+other = "閉じる"
+[what-youll-learn]
+other = "学習内容"

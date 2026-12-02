@@ -9,6 +9,19 @@
     hero_image  string  — page-bundle image path (resolved to a Resource)
     meta        [string]— chips (e.g. "35–45 min", "Rhino 8", "Advanced")
     breadcrumb  [string]— override the auto crumb trail (plain labels, no links)
+    compact     bool    — about a third less vertical padding (e.g. /support-new/)
+    icon        string  — optional icon inline before the title, sized to it
+                          (WWW-3903). Resolved in order:
+                            1. an image in the page bundle ("learn-icon.svg"),
+                               with resolve-image-src's English-bundle fallback;
+                            2. no bundle match and no file extension → a Rhino
+                               command icon from the help ("Render"), same URL
+                               pattern and drop shadow as modern-hero-video.html;
+                            3. a site-absolute path or full URL, used as given.
+                          A missing image is hidden and the title shows alone.
+                          Decorative (alt=""), so nothing to translate.
+
+  A line break typed in `lead` (TOML "\n") is kept as a <br>.
 
   The title is always .Title. Every field degrades gracefully when absent.
   Breadcrumbs are hidden by default (WWW-3754: they cost hero height and can
@@ -16,7 +29,7 @@
   `page_options.breadcrumbs = true` to opt in.
 */ -}}
 {{- $m := .Params.modern | default dict -}}
-<header class="modern-hero">
+<header class="modern-hero{{ if $m.compact }} modern-hero--compact{{ end }}">
   <div class="modern-hero__inner">
 
     {{- if eq .Params.page_options.breadcrumbs true }}
@@ -28,9 +41,18 @@
     <div class="modern-hero__grid{{ if not $m.hero_image }} modern-hero__grid--no-image{{ end }}">
       <div class="modern-hero__text">
         {{- with $m.eyebrow }}<p class="modern-hero__eyebrow">{{ . }}</p>{{ end }}
-        <h1 class="modern-hero__title">{{ .Title }}</h1>
+        <h1 class="modern-hero__title">
+          {{- with $m.icon }}
+            {{- $src := partial "resolve-image-src.html" (dict "Page" $ "Destination" .) }}
+            {{- $isCmd := and (eq $src .) (not (strings.Contains . ".")) }}
+            {{- if $isCmd }}
+              {{- $src = printf "https://docs.mcneel.com/rhino/%v/help/%s/image/command_icons/%s.png" $.Site.Params.latestRhinoVersion $.Site.Params.docLang (lower .) }}
+            {{- end }}
+            <img class="modern-hero__icon{{ if $isCmd }} modern-hero__icon--command{{ end }}" src="{{ $src }}" alt="" aria-hidden="true" onerror="this.style.display='none'">
+          {{- end -}}
+          {{ partial "page-title.html" .Title }}</h1>
         {{- $lead := or $m.lead .Description }}
-        {{- with $lead }}<p class="modern-hero__lead">{{ . }}</p>{{ end }}
+        {{- with $lead }}<p class="modern-hero__lead">{{ replace (htmlEscape .) "\n" "<br>" | safeHTML }}</p>{{ end }}
         {{- with $m.meta }}
         <div class="modern-hero__meta">
           {{- range . }}<span class="modern-chip">{{ . }}</span>{{ end }}

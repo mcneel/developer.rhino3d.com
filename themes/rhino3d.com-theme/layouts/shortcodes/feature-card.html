@@ -13,7 +13,7 @@
     page         path to the page, e.g. "/features/shrinkwrap/index.md"
 
   Optional arguments (each overrides what the page says):
-    url          link target                (default: the page's own URL)
+    url          link target, a plain URL   (default: the page's own URL)
     title        card title                 (default: the page's title)
     description  card text                  (default: the what's-new summary
                  for the current Rhino version, else short_description)
@@ -33,11 +33,22 @@
   {{- $error = "Not using named params." -}}
 {{- else if not (.Get "page") -}}
   {{- $error = "page is a required parameter" -}}
+{{- else if hasPrefix (.Get "url") "(" -}}
+  {{- /* Markdown-link habit: "(https://…)" renders as a dead relative link (WWW-2566). */ -}}
+  {{- $error = "url must be a plain URL, not wrapped in ( )" -}}
 {{- end -}}
 {{- if $error -}}
 <span class="shortcode-error">Error: {{ $error }}<br>Shortcode usage: &lbrace;&lbrace;&lt; feature-card page=[path-to-page] &gt;&rbrace;&rbrace;</span>
 {{- else -}}
-{{- with .Site.GetPage (.Get "page") -}}
+{{- /* A page not translated into this language falls back to the English one,
+       so the card still shows instead of silently disappearing. */ -}}
+{{- $target := .Site.GetPage (.Get "page") -}}
+{{- if not $target -}}
+  {{- with index (where site.Sites "Language.Lang" "en") 0 -}}
+    {{- $target = .GetPage ($.Get "page") -}}
+  {{- end -}}
+{{- end -}}
+{{- with $target -}}
 {{- $page := . -}}
 {{- $latest := int $.Site.Params.latestRhinoVersion -}}
 {{- $link := $.Get "url" | default .RelPermalink -}}

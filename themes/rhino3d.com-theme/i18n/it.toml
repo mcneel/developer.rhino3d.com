@@ -78,8 +78,16 @@ other = "Novità in {{ .Params.included_in.since }}"
 [New-in-N]
 other = "Novità in [VERSION]"
 
+# Call-to-action buttons on feature and story pages (modern-hero-ctas.html).
+# DO NOT TRANSLATE the [VERSION] placeholder.  It gets replaced with the correct version by a template.
+[hero-cta-buy]
+other = "Acquista Rhino [VERSION]"
+
+[hero-cta-eval]
+other = "Download della versione di valutazione"
+
 [New-in-Rhino-7]
-other = "Novità di Rhino 7"
+other = "Novità in Rhino 7"
 
 [New-in-Rhino-8]
 other = "Novità in Rhino 8"
@@ -88,13 +96,13 @@ other = "Novità in Rhino 8"
 other = "Tutti i dettagli..."
 
 [bob-loves-revit]
-other = "Bob ❤️s Revit 😘"
+other = "Bob ❤️ Revit 😘"
 
 # This is optionally shown as a header in some feature pages
 [new-in-rhino-7]
-other = "Novità di Rhino 7"
+other = "Novità in Rhino 7"
 
-# context: the bylines that sometimes show up under the title of a page.  Such as "di Scott Davidson..."
+# context: the bylines that sometimes show up under the title of a page.  Such as "by Scott Davidson..."
 [by]
 other = "di"
 
@@ -102,7 +110,7 @@ other = "di"
 [Last-updated]
 other = "Ultimo aggiornato:"
 
-# context: the bylines that sometimes show up under the title of a page, joining the different authors.  Such as: "di Scott Davidson e..."s
+# context: the bylines that sometimes show up under the title of a page, joining the different authors.  Such as: "by Scott Davidson and..."s
 [and]
 other = "e"
 
@@ -136,7 +144,7 @@ other = "Rivenditori"
 
 # context: page footer
 [Reseller]
-other = "rivenditore"
+other = "Rivenditore"
 
 # context: page footer
 [Privacy-Policy]
@@ -167,7 +175,7 @@ other = "Solo Windows"
 other = "Solo macOS"
 
 [Download-Rhino]
-other = "Download di Rhino"
+other = "Scarica Rhino"
 
 [Download-Rhino-Both]
 other = "[LINK]Download di [PRODUCT] [VERSION] [TYPE] per Windows o Mac[/LINK]."
@@ -246,11 +254,11 @@ other = "Rhino 8"
 
 # Subtitle on homepage caption
 [caption-rhino-8-subtitle]
-other = "Un gran passo avanti"
+other = "Un gran passo avanti..."
 
 # Details of the Rhino 8 caption
 [caption-rhino-8-details]
-other = "Disponibile ora con AvvolgiMesh, Pieghe SubD, Mac Speed Boost e altro ancora."
+other = "Disponibile ora con AvvolgiMesh, PiegheSubD, Mac Speed Boost e altro ancora."
 
 # Link title on homepage video captions
 [caption-learn-more]
@@ -317,16 +325,18 @@ other = "Filtro..."
 other = "Iscrizione"
 
 [subscribed]
-other = "Iscritto"
+other = "Annulla iscrizione"
 
 [subscribe-failed]
-other = "Si è verificato un errore. Riprova."
+other = "È stato riscontrato un errore. Riprova."
 
 [subscribe-sign-in-message]
-other = "Accedi all'account Rhino per iscriverti alla mailing list."
+other = "Accedi all'account di Rhino per iscriverti alla mailing list."
 
 [sign-in-button]
 other = "Accedi"
 
 [close]
 other = "Chiudi"
+[what-youll-learn]
+other = "Cosa imparerai"

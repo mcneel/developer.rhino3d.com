@@ -1,9 +1,8 @@
 {{- /*
-  card-page-body.html — the body of a card that is bound to a page: its
-  picture, its linked title and, optionally, its description, in the order
+  card-page-body.html — the body of a card that is bound to a page or link:
+  its picture, its linked title and, optionally, its description, in the order
   partials/card-container.html reads as media / title / text. Shared by
-  feature-card (WWW-3694) and market-card (WWW-3695), which differ only in the
-  box they ask for and whether they pass a description.
+  feature-card (WWW-3694), market-card (WWW-3695) and link-card (WWW-3692).
 
   It is a template rather than a string built with printf so that
   html/template does the escaping: a plain string out of front matter is
@@ -17,11 +16,40 @@
     link         URL the title and picture point at (required)
     title        card title (required)
     description  card text (optional)
-    thumbnail    an image resource, already resized (optional)
+    thumbnail    an image resource, already resized, or a URL (optional)
+    side         column width, e.g. "200px": the picture sits beside the text
+                 instead of being the flush media on top (optional)
+    icon         Font Awesome class shown before the title, e.g. "fa-play-circle"
 */ -}}
-{{- with .thumbnail }}<p><a href="{{ $.link }}"><img src="{{ .RelPermalink }}" alt="{{ $.title }}"></a></p>
+{{- $src := "" -}}
+{{- with .thumbnail }}{{ if eq (printf "%T" .) "string" }}{{ $src = . }}{{ else }}{{ $src = .RelPermalink }}{{ end }}{{ end -}}
+{{- $ctx := merge . (dict "src" $src) -}}
+{{- if .side -}}
+{{- /* Same markup as {{< row wrap="late" gap="small" align="center" >}} with a
+       fixed-width {{< column >}}: shortcodes can't be called from a partial. */ -}}
+<div class="flex-container flex-wrap-late flex-gap-small flex-align-center">
+{{- if $src }}
+<div class="column column-fixed" style="--column-width: {{ .side | safeCSS }};">
+{{ template "card-page-picture" $ctx }}
+</div>
+{{- end }}
+<div class="column">
+{{ template "card-page-title" $ctx }}
+</div>
+</div>
+{{- else -}}
+{{- if $src }}{{ template "card-page-picture" $ctx }}
 {{ end -}}
-<h3><a href="{{ .link }}">{{ .title }}</a></h3>
+{{ template "card-page-title" $ctx }}
+{{- end -}}
+
+{{- define "card-page-picture" -}}
+<p><a href="{{ .link }}"><img src="{{ .src }}" alt="{{ .title }}"></a></p>
+{{- end -}}
+
+{{- define "card-page-title" -}}
+<h3><a href="{{ .link }}">{{ with .icon }}<i class="fas {{ . }}" aria-hidden="true"></i> {{ end }}{{ .title }}</a></h3>
 {{- with .description }}
 <p>{{ . }}</p>
+{{- end -}}
 {{- end -}}

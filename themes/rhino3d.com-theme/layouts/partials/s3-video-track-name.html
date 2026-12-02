@@ -1,0 +1,10 @@
+{{- /*
+  s3-video-track-name.html — the caption file name (without .vtt) used in
+  static-media/video/<id>/ for a site language. Caption files are named with
+  language codes (ja.vtt, ko.vtt), except Chinese, which uses the site's cn
+  and tw; the site's own codes differ only for Japanese and Korean.
+  Call with the site language code (.Page.Language.Lang); returns a string.
+*/ -}}
+{{- $name := . -}}
+{{- with index (dict "jp" "ja" "kr" "ko") . }}{{ $name = . }}{{ end -}}
+{{- return $name -}}

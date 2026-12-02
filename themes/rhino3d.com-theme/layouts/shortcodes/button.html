@@ -7,13 +7,16 @@
     {{< button link="/learn/level-1" >}}Start course →{{< /button >}}
 
   Params: link                — required. A site-root path to a page
-                                ("/learn2/") resolves to that page's URL in
+                                ("/learn/") resolves to that page's URL in
                                 the current language, like a markdown link;
                                 external URLs, anchors and files pass through.
           primary="true"      — solid red variant for the main call to action
                                 (modern-style pages only; default pill elsewhere)
           secondary="true"    — quiet outline variant, e.g. "Learn More"
           block="true"        — full width of its container (card footers)
+          size="large"        — the bigger pill of the landing-page hero
+                                buttons (modern-hero-landing), e.g. a section's
+                                closing call to action
           new-tab="true"      — opens in a new tab
 
   Styles: assets/scss/_shortcodes/_button.scss. As the last line of a
@@ -22,8 +25,11 @@
 */ -}}
 {{- $link := partial "resolve-link.html" (dict "page" .Page "url" (.Get "link" | default "")) -}}
 {{- $label := trim .Inner " \t\r\n" -}}
-{{- if or (eq $link "") (eq $label "") -}}
+{{- $size := .Get "size" | default "" -}}
+{{- if not (in (slice "" "large") $size) -}}
+<span class="shortcode-error">Error: button: size must be "large" or left out, got {{ printf "%q" $size }}.</span>
+{{- else if or (eq $link "") (eq $label "") -}}
 <span class="shortcode-error">Error: button needs <code>link="…"</code> and a label as its body.<br>Shortcode usage: &lbrace;&lbrace;&lt; button link="/learn" &gt;&rbrace;&rbrace;Start course&lbrace;&lbrace;&lt; /button &gt;&rbrace;&rbrace;</span>
 {{- else -}}
-<a class="rh-button{{ if eq (.Get "primary") "true" }} rh-button-primary{{ end }}{{ if eq (.Get "secondary") "true" }} rh-button-secondary{{ end }}{{ if eq (.Get "block") "true" }} rh-button-block{{ end }}" href="{{ $link }}"{{ if eq (.Get "new-tab") "true" }} target="_blank" rel="noopener"{{ end }}>{{ $label | .Page.RenderString }}</a>
+<a class="rh-button{{ if eq (.Get "primary") "true" }} rh-button-primary{{ end }}{{ if eq (.Get "secondary") "true" }} rh-button-secondary{{ end }}{{ if eq (.Get "block") "true" }} rh-button-block{{ end }}{{ with $size }} rh-button-{{ . }}{{ end }}" href="{{ $link }}"{{ if eq (.Get "new-tab") "true" }} target="_blank" rel="noopener"{{ end }}>{{ $label | .Page.RenderString }}</a>
 {{- end -}}

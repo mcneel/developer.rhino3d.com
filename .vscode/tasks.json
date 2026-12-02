@@ -93,6 +93,7 @@
             },
             "args": [
                 "serve",
+                "--noHTTPCache",
                 "--renderStaticToDisk"
             ]
         },
@@ -149,6 +150,7 @@
             },
             "args": [
                 "serve",
+                "--noHTTPCache",
                 "--renderStaticToDisk",
                 "-e",
                 "production"
@@ -186,6 +188,39 @@
                 "echo": true,
                 "panel": "shared",
                 "reveal": "always"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "hugo site regression tests",
+            "type": "process",
+            "osx": {
+                "command": "bash",
+                "args": [
+                    "-c",
+                    "if [ ! -d \"$1/node_modules/@playwright/test\" ]; then bash \"$1/bootstrap.sh\" || exit 2; fi; bash \"$1/run.sh\" compare; rc=$?; if [ $rc -le 1 ]; then open \"$2\"; fi; exit $rc",
+                    "_",
+                    "${workspaceFolder}/themes/rhino3d.com-theme/tests",
+                    "${workspaceFolder}/.site-tests/report/summary.html"
+                ]
+            },
+            "windows": {
+                "command": "powershell",
+                "args": [
+                    "-ExecutionPolicy", "Bypass",
+                    "-Command",
+                    "$t = '${workspaceFolder}\\themes\\rhino3d.com-theme\\tests'; if (-not (Test-Path (Join-Path $t 'node_modules\\@playwright\\test'))) { & (Join-Path $t 'bootstrap.ps1'); if ($LASTEXITCODE -ne 0) { exit 2 } }; & (Join-Path $t 'run.ps1') compare; $rc = $LASTEXITCODE; if ($rc -le 1) { Invoke-Item '${workspaceFolder}\\.site-tests\\report\\summary.html' }; exit $rc"
+                ]
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "dedicated",
+                "clear": true
             },
             "problemMatcher": []
         },

@@ -1,5 +1,5 @@
 [buy]
-other = "구매 "
+other = "구매"
 
 [download]
 other = "다운로드"
@@ -78,6 +78,14 @@ other = "{{ .Params.included_in.since }}버전 새 기능"
 [New-in-N]
 other = "[VERSION]버전 새 기능"
 
+# Call-to-action buttons on feature and story pages (modern-hero-ctas.html).
+# DO NOT TRANSLATE the [VERSION] placeholder.  It gets replaced with the correct version by a template.
+[hero-cta-buy]
+other = "Rhino [VERSION] 구입"
+
+[hero-cta-eval]
+other = "평가판 다운로드"
+
 [New-in-Rhino-7]
 other = "Rhino 7 새 기능"
 
@@ -85,7 +93,7 @@ other = "Rhino 7 새 기능"
 other = "Rhino 8 새 기능"
 
 [All-the-details]
-other = "모든 정보..."
+other = "모든 정보"
 
 [bob-loves-revit]
 other = "Bob ❤️ Revit 😘"
@@ -104,7 +112,7 @@ other = "마지막 업데이트:"
 
 # context: the bylines that sometimes show up under the title of a page, joining the different authors.  Such as: "by Scott Davidson and..."s
 [and]
-other = "및"
+other = " 및 "
 
 # context: the Edit menu at the bottom of the page
 [Edit-this-page]
@@ -250,7 +258,7 @@ other = "미래로의 전진"
 
 # Details of the Rhino 8 caption
 [caption-rhino-8-details]
-other = "ShrinkWrap, SubD 주름, Mac 처리 속도 부스트 등 다양한 새 기능."
+other = "ShrinkWrap, SubD 주름, Mac 처리 속도 향상 등"
 
 # Link title on homepage video captions
 [caption-learn-more]
@@ -330,3 +338,5 @@ other = "로그인"
 
 [close]
 other = "닫기"
+[what-youll-learn]
+other = "학습 내용"

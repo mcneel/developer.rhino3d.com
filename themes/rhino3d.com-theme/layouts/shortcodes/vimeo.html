@@ -1,6 +1,32 @@
-{{ if .IsNamedParams }}
-    {{ $id := .Get "id"}}
-    <div class="vimeo-embed" style="padding:{{ if .Get "padding" }}{{ .Get "padding"}}{{ else }}56.25%{{ end }} 0 0 0;position:relative;">
+{{- /*
+  vimeo.html — Vimeo player. Named form: id (required), autoplay, loop,
+  autopause, texttrack, padding, privacyhash, and name — an optional handle
+  that {{< video-jump video="..." >}} links use to pick this player when a page
+  has more than one video. Each player records its id in the page Store
+  (vimeo_ids: by name, plus "_first") so video-jump can build a no-JS link.
+  A video moved to S3 (listed in data/s3_videos.json, see the s3-video-for-vimeo
+  partial) plays in the shared s3-video player instead, with the same autoplay,
+  loop and texttrack choices (captions default to the page's language).
+*/ -}}
+{{- $id := cond .IsNamedParams (.Get "id") (.Get 0) -}}
+{{- $name := cond .IsNamedParams (.Get "name" | default "") "" -}}
+{{- $ids := .Page.Store.Get "vimeo_ids" | default dict -}}
+{{- if not (index $ids "_first") }}{{ $ids = merge $ids (dict "_first" $id) }}{{ end -}}
+{{- with $name }}{{ $ids = merge $ids (dict . $id) }}{{ end -}}
+{{- .Page.Store.Set "vimeo_ids" $ids -}}
+{{- $s3 := partial "s3-video-for-vimeo.html" (dict "id" $id "Page" .Page "texttrack" (cond .IsNamedParams (.Get "texttrack") "")) -}}
+{{ if $s3 }}
+  {{- /* Vimeo's autoplay/loop are "1"/"0"; anything but empty, 0 or false is on. */ -}}
+  {{- $on := dict "autoplay" false "loop" false -}}
+  {{- if .IsNamedParams -}}
+    {{- range slice "autoplay" "loop" -}}
+      {{- if not (in (slice "" "0" "false") (printf "%v" ($.Get .))) }}{{ $on = merge $on (dict . true) }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+    <div class="vimeo-embed vimeo-embed-s3"{{ with $name }} data-video-name="{{ . }}"{{ end }}>
+        {{ partial "s3-video.html" (dict "Page" .Page "id" $s3.folder "texttrack" $s3.texttrack "autoplay" $on.autoplay "loop" $on.loop) }}
+{{ else if .IsNamedParams }}
+    <div class="vimeo-embed"{{ with $name }} data-video-name="{{ . }}"{{ end }} style="padding:{{ if .Get "padding" }}{{ .Get "padding"}}{{ else }}56.25%{{ end }} 0 0 0;position:relative;">
         <iframe title="video" src="https://player.vimeo.com/video/{{ $id }}?{{ if .Get "privacyhash" }}h={{ .Get "privacyhash" }}{{end}}&autoplay={{ if .Get "autoplay" }}{{ .Get "autoplay"}}{{ else }}0{{ end }}&loop={{ if .Get "loop" }}{{ .Get "loop"}}{{ else }}0{{ end }}&autopause={{ if .Get "autopause" }}{{ .Get "autopause"}}{{ else }}1{{ end }}&texttrack={{ if .Get "texttrack" }}{{ .Get "texttrack"}}{{ else }}en{{ end }}&muted=1&title=0&byline=0&portrait=0" style="position:absolute;top:0;left:0;width:100%;height:100%;" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>
 {{ else }}
     <div class="vimeo-embed" style="padding:56.25% 0 0 0;position:relative;">

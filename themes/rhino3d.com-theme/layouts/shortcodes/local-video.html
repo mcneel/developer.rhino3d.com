@@ -1,6 +1,7 @@
 {{- $file := .Get "src" -}}
 {{- $lang := .Page.Language.Lang -}}
-{{- $dir := .Page.File.Dir -}}
+{{- /* File.Dir uses backslashes on Windows; normalize so dev URLs resolve. */ -}}
+{{- $dir := replace .Page.File.Dir "\\" "/" -}}
 {{- $path := printf "/%s/%s%s" $lang $dir $file -}}
 {{- /* Optional width (e.g. "500px"); defaults to full column width. */ -}}
 {{- $width := .Get "width" -}}

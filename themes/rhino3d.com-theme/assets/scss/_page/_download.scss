@@ -19,3 +19,9 @@
 	border-top: 1px solid #ddd;
 	padding-bottom: 30px;
 }
+
+// modern_style: the next h2's own top margin already spaces the section
+.modern-style .download-hr hr {
+	padding-bottom: 0;
+	margin-bottom: 0;
+}

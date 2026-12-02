@@ -1,0 +1,43 @@
+// ==============================
+// hugo server only: {{< region >}} outlines and partials/dev-region-badge.html
+// ==============================
+
+.dev-region {
+  position: relative;
+  outline: 1px dashed #e08a00;
+  outline-offset: 2px;
+
+  &::before {
+    content: attr(data-region);
+    position: absolute;
+    top: -10px;
+    right: 0;
+    z-index: 1;
+    padding: 0 4px;
+    background: #e08a00;
+    color: #fff;
+    font: bold 10px/14px sans-serif;
+  }
+}
+
+span.dev-region::before {
+  top: -14px;
+}
+
+.dev-region .dev-region::before {
+  right: auto;
+  left: 0;
+}
+
+.dev-region-badge {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 10000;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: #e08a00;
+  color: #fff;
+  font: bold 13px/18px sans-serif;
+  cursor: help;
+}

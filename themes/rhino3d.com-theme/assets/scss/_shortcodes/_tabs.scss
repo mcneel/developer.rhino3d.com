@@ -39,6 +39,10 @@
       border-bottom-color: var(--rh-red-600, #901010);
     }
 
+    // The site's :target::before anchor-offset spacer would push a
+    // deep-linked (#<id>-<name>) tab button out of line with the others.
+    &:target::before { content: none; display: none; }
+
     &:focus { outline: none; }
     &:focus-visible {
       outline: 2px solid var(--rh-red-600, #901010);
@@ -55,5 +59,58 @@
   .modern-tabs__tab {
     padding: 10px 12px;
     font-size: 14px;
+  }
+}
+
+// style="pills": rounded chips instead of the underline bar.
+.modern-tabs--pills {
+  > .modern-tabs__list {
+    gap: 10px;
+    margin-bottom: 32px;
+    border-bottom: 0;
+  }
+
+  > .modern-tabs__list > .modern-tabs__tab {
+    margin: 0;
+    padding: 10px 18px;
+    border: 1px solid var(--rh-border, #e2e2e2);
+    border-radius: 999px;
+    background: var(--rh-gray-50, #f5f6f8);
+    font-family: var(--rh-font-body, inherit);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--rh-gray-700, #51525b);
+
+    &:hover { border-color: var(--rh-gray-400, #adaeb4); color: var(--rh-ink, #000); }
+
+    &.is-active {
+      border-color: var(--rh-gray-950, #1b1a18);
+      background: var(--rh-gray-950, #1b1a18);
+      color: var(--rh-white, #fff);
+    }
+
+    &:focus-visible { border-radius: 999px; outline-offset: 2px; }
+  }
+}
+
+// height="equal": every panel shares one grid cell, so the control is as tall
+// as its tallest panel and switching tabs doesn't move the content below.
+// Inactive panels stay laid out but invisible (visibility also drops them from
+// the tab order and the accessibility tree). A lone card fills its panel.
+.modern-tabs--equal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  > .modern-tabs__list { grid-row: 1; }
+
+  > .modern-tabs__panel {
+    display: flex;
+    flex-direction: column;
+    grid-row: 2;
+    grid-column: 1;
+
+    &[hidden] { display: flex; visibility: hidden; }
+
+    > .rh-card:only-child { flex: 1 1 auto; }
   }
 }

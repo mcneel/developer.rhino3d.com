@@ -1,0 +1,46 @@
+{{- /*
+  landing-section.html — a full-width band on a landing page (modern_style with
+  `modern_hero = "landing"`, e.g. /9/): optional eyebrow, heading and intro
+  above the band's markdown body. Bands stack; alternate `tone` for rhythm.
+
+    {{< landing-section eyebrow="Highlights" title="The Swiss Army Knife of CAD. Sharpened." >}}
+    …markdown and shortcodes…
+    {{< /landing-section >}}
+
+  Params: title    — section heading (h2) (optional; omit for a body-only band).
+                     A line break in the value is kept as a line break; write
+                     the param in backticks to span two lines:
+                       title=`First line,
+                       second line`
+          eyebrow  — small mono label above the title (optional)
+          lead     — intro paragraph under the title, markdown (optional)
+          tone     — white (default) | gray | dark
+          id       — anchor id for the band, e.g. "price" (optional; a band
+                     with a title defaults to the title, anchorized)
+
+  All text is in params/body, so it is translated with the page. Styles:
+  assets/scss/_page/_modern-landing.scss. The heading is marked
+  data-toc="skip"; landing pages have no TOC anyway. It ends in a link icon,
+  shown on hover, to the band's id: jump links land on the band's top edge,
+  not on the heading, so AnchorJS (which links the heading itself) skips it.
+*/ -}}
+{{- $tone := .Get "tone" | default "white" -}}
+{{- $id := .Get "id" | default (anchorize (replaceRE `\s+` " " (.Get "title" | default ""))) -}}
+{{- if not (in (slice "white" "gray" "dark") $tone) -}}
+<span class="shortcode-error">Error: landing-section: tone must be white, gray or dark, got {{ printf "%q" $tone }}.</span>
+{{- else -}}
+<section class="landing-section landing-section--{{ $tone }}"{{ with $id }} id="{{ . }}"{{ end }}>
+<div class="landing-section__inner">
+{{- if or (.Get "eyebrow") (.Get "title") (.Get "lead") }}
+<div class="landing-section__head">
+{{- with .Get "eyebrow" }}<p class="landing-section__eyebrow">{{ . }}</p>{{ end }}
+{{- with .Get "title" }}<h2 class="landing-section__title" data-toc="skip">{{ delimit (apply (split (trim (replace . "\r" "") "\n") "\n") "htmlEscape" ".") "<br>" | safeHTML }}<a class="landing-section__anchor" href="#{{ $id }}" aria-label="{{ i18n "section_link" }}"></a></h2>{{ end }}
+{{- with .Get "lead" }}<p class="landing-section__lead">{{ . | $.Page.RenderString }}</p>{{ end }}
+</div>
+{{- end }}
+<div class="landing-section__body">
+{{ .Page.RenderString (dict "display" "block") (trim .Inner "\n") }}
+</div>
+</div>
+</section>
+{{- end -}}

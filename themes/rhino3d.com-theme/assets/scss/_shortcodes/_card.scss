@@ -35,6 +35,9 @@ $rh-card-ease: var(--rh-ease, cubic-bezier(0.2, 0, 0.1, 1));
 $rh-card-img: "img:not([width]:not([width='']))";
 $rh-card-media: ":is(#{$rh-card-img}, p:has(> #{$rh-card-img}:only-child), p:has(> a:only-child > #{$rh-card-img}:only-child))";
 
+// WWW-3916: a button inside {{< win >}} / {{< mac >}} is still the footer; :where() keeps specificity unchanged.
+$rh-card-footer: ":is(.hotlink, .rh-subscribe, p:has(> .rh-button:only-child), p:has(> :where(.Rhino_Win, .Rhino_Mac) > .rh-button:only-child), p:has(> .badge-btn:first-child))";
+
 .rh-card {
   position: relative;
   display: flex;
@@ -66,7 +69,7 @@ $rh-card-media: ":is(#{$rh-card-img}, p:has(> #{$rh-card-img}:only-child), p:has
   // sidebar — or, stacked with other cards inside a card's body, splits that
   // body between them and lets overflow: hidden cut off the longest.
   .gallery-container > &,
-  .column > & { height: 100%; }
+  .column > &:only-child { height: 100%; }
 
   // ---------- radius ----------
   &.rh-card-radius-none   { border-radius: 0; }
@@ -146,6 +149,21 @@ $rh-card-media: ":is(#{$rh-card-img}, p:has(> #{$rh-card-img}:only-child), p:has
     }
   }
 
+  // {{< image >}} emits a bare <img> as the slot (no <p> around it), so the
+  // rule above can't size it from inside: a replaced element ignores the
+  // negative margins, so span the padding with an explicit width.
+  .rh-card-body > img:first-child#{$rh-card-media} {
+    display: block;
+    width: calc(100% + 2 * var(--rh-card-pad-x));
+    height: auto;
+    max-width: none;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 0;
+
+    &.contain { object-fit: contain; }
+  }
+
   // {{< image url="…" class="contain" >}}: letterbox instead of crop.
   .rh-card-body > :first-child#{$rh-card-media} img.contain { object-fit: contain; }
 
@@ -156,6 +174,122 @@ $rh-card-media: ":is(#{$rh-card-img}, p:has(> #{$rh-card-img}:only-child), p:has
 
     a { height: 100%; }
     img { height: 100%; aspect-ratio: auto; }
+  }
+
+  // Crop anchor for a cropped picture: {{< image url="…" class="focus-left" >}}.
+  .rh-card-body img.focus-left   { object-position: left center; }
+  .rh-card-body img.focus-right  { object-position: right center; }
+  .rh-card-body img.focus-top    { object-position: center top; }
+  .rh-card-body img.focus-bottom { object-position: center bottom; }
+
+  // ---------- media="left" / media="right" ----------
+  // The media slot fills one side at full height; the body sits beside it,
+  // vertically centred. The picture is taken out of flow (absolute) so its
+  // natural height never sets the card's height — the text does, with a floor.
+  &.rh-card-media-left,
+  &.rh-card-media-right {
+    min-height: 280px;
+
+    .rh-card-body {
+      position: relative;
+      justify-content: center;
+    }
+
+    // Sized on the slot itself too: {{< image >}} emits a bare <img> as the
+    // slot, markdown wraps it in <p>.
+    .rh-card-body > :first-child#{$rh-card-media} {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      display: block;
+      width: 42%;
+      height: 100%;
+      max-width: none;
+      margin: 0;
+      object-fit: cover;
+
+      a { height: 100%; }
+
+      img {
+        width: 100%;
+        height: 100%;
+        aspect-ratio: auto;
+      }
+    }
+
+    // A side card is a wide feature card: larger type than a grid tile.
+    .rh-card-body { font-size: 15px; line-height: 1.6; }
+    .rh-card-body .rh-card-heading { font-size: 26px; line-height: 1.15; }
+
+    // The bottom-pinned footer slot has nothing to pin to in a centred
+    // column: keep the call to action with the text.
+    .rh-card-body > :last-child { margin-top: 18px; }
+
+    // Call to action: a link on its own as the last line reads as a bold
+    // "More →" link rather than body text.
+    .rh-card-body > p:last-child:has(> a:only-child) > a:not(.rh-button) {
+      @include cta-link($rh-card-ink, $rh-card-accent, $rh-card-ease);
+    }
+
+    // Eyebrow: a short paragraph between the picture and the first heading.
+    .rh-card-body > :first-child#{$rh-card-media} + p:has(+ .rh-card-heading) {
+      margin: 0 0 8px;
+      font-family: var(--rh-font-mono, monospace);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: $rh-card-accent;
+    }
+
+    // Divided feature list: items that start with a bold label.
+    .rh-card-body ul:has(> li > strong:first-child) {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      > li {
+        margin: 0;
+        padding: 10px 0 10px;
+        border-top: 1px solid $rh-card-border;
+
+        &::before { content: none; display: none; }
+        &:first-child { border-top: 0; padding-top: 0; }
+
+        > strong:first-child {
+          display: block;
+          font-size: 15px;
+          font-weight: 500;
+          color: $rh-card-ink;
+        }
+      }
+    }
+  }
+
+  &.rh-card-media-left {
+    .rh-card-body { padding-left: calc(42% + var(--rh-card-pad-x)); }
+    .rh-card-body > :first-child#{$rh-card-media} { left: 0; }
+  }
+
+  &.rh-card-media-right {
+    .rh-card-body { padding-right: calc(42% + var(--rh-card-pad-x)); }
+    .rh-card-body > :first-child#{$rh-card-media} { right: 0; }
+  }
+
+  // Phones: back to the picture-on-top card.
+  @media only screen and (max-width: 860px) {
+    &.rh-card-media-left,
+    &.rh-card-media-right {
+      min-height: 0;
+
+      .rh-card-body { padding: var(--rh-card-pad-y) var(--rh-card-pad-x); }
+
+      .rh-card-body > :first-child#{$rh-card-media} {
+        position: static;
+        width: calc(100% + 2 * var(--rh-card-pad-x));
+        height: 220px;
+        margin: calc(-1 * var(--rh-card-pad-y)) calc(-1 * var(--rh-card-pad-x)) 14px;
+      }
+    }
   }
 
   // ---------- icon: a lone Font Awesome <i> as the first block ----------
@@ -224,7 +358,9 @@ $rh-card-media: ":is(#{$rh-card-img}, p:has(> #{$rh-card-img}:only-child), p:has
   // ---------- footer, without a shortcode ----------
   // A trailing button, hotlink, badge line or {{< subscribe >}} sticks to the
   // bottom so a row of cards with different text lengths still lines up.
-  .rh-card-body > :last-child:is(.hotlink, .rh-subscribe, p:has(> .rh-button:only-child), p:has(> .badge-btn:first-child)) {
+  // A trailing row of only width="auto" columns is a button bar, pinned too.
+  .rh-card-body > :last-child#{$rh-card-footer},
+  .rh-card-body > .flex-container:last-child:not(:has(> .column:not(.column-auto))) {
     margin-top: auto;
     padding-top: 10px;
   }
@@ -249,13 +385,13 @@ $rh-card-media: ":is(#{$rh-card-img}, p:has(> #{$rh-card-img}:only-child), p:has
     display: flex;
     flex-direction: column;
 
-    > :last-child:is(.hotlink, .rh-subscribe, p:has(> .rh-button:only-child), p:has(> .badge-btn:first-child)) {
+    > :last-child#{$rh-card-footer} {
       margin-top: auto;
       padding-top: 10px;
     }
   }
 
-  .rh-card-body .column img { border-radius: $global-border-radius; }
+  .rh-card-body .column img:not(.rh-avatar) { border-radius: $global-border-radius; }
 
   // ---------- whole-card link ----------
   // Same trick as feature-card / price-card: stretch one anchor over the card
@@ -317,6 +453,11 @@ $rh-card-media: ":is(#{$rh-card-img}, p:has(> #{$rh-card-img}:only-child), p:has
   }
 }
 
+// A gallery inside a shortcode that renders its body as markdown (e.g. price
+// cards in a {{< tab >}}) picks up stray empty <p>s from the markdown pass;
+// don't let them take a grid cell.
+.gallery-container > p:empty { display: none; }
+
 // ---------- {{< checklist >}} ----------
 // Markdown list with Font Awesome check marks for bullets. Works on its own or
 // inside a card. Specificity is kept above modern-style's
@@ -346,6 +487,33 @@ $rh-card-media: ":is(#{$rh-card-img}, p:has(> #{$rh-card-img}:only-child), p:has
       background: none;
       font-size: 14px;
       color: $rh-card-accent;
+    }
+  }
+}
+
+// ---------- class="rh-card--stack-table" ----------
+// A markdown table wider than a phone is clipped by the card's overflow:
+// hidden, and the last column (on /support/, the phone numbers) vanishes.
+// With this class, on tablets and phones each table row becomes a block
+// read top to bottom and the header row is dropped. Opt in per card; the
+// desktop table is untouched.
+@media only screen and (max-width: $global-mobile-maxwidth) {
+  .rh-card--stack-table .rh-card-body table {
+    display: block;
+    width: 100%;
+
+    thead { display: none; }
+    tbody, tr, td { display: block; width: 100%; box-sizing: border-box; }
+
+    tr {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--rh-border);
+      &:last-child { border-bottom: 0; }
+    }
+
+    td {
+      padding: 2px 0;
+      border: 0;
     }
   }
 }

@@ -78,6 +78,14 @@ other = "Nuevo en Rhino {{ .Params.included_in.since }}"
 [New-in-N]
 other = "Nuevo en Rhino [VERSION]"
 
+# Call-to-action buttons on feature and story pages (modern-hero-ctas.html).
+# DO NOT TRANSLATE the [VERSION] placeholder.  It gets replaced with the correct version by a template.
+[hero-cta-buy]
+other = "Comprar Rhino [VERSION]"
+
+[hero-cta-eval]
+other = "Descargar la evaluación"
+
 [New-in-Rhino-7]
 other = "Nuevo en Rhino 7"
 
@@ -330,3 +338,5 @@ other = "Iniciar sesión"
 
 [close]
 other = "Cerrar"
+[what-youll-learn]
+other = "Lo que aprenderá"

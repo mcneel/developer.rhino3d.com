@@ -1,5 +1,5 @@
 [buy]
-other = "achat"
+other = "acheter"
 
 [download]
 other = "télécharger"
@@ -20,7 +20,7 @@ other = "communauté"
 other = "apprendre"
 
 [support]
-other = "assistance "
+other = "assistance"
 
 [resources]
 other = "ressources"
@@ -47,7 +47,7 @@ other = "Icône"
 other = "Description"
 
 [Toolbars]
-other = "Barres d'outils"
+other = "Barres d’outils"
 
 [Menu]
 other = "Menu"
@@ -62,10 +62,10 @@ other = "Historique"
 other = "activé"
 
 [More-details]
-other = "Plus d'informations..."
+other = "Plus d’informations..."
 
 [Including]
-other = "Y compris :"
+other = "Y compris :"
 
 [Rhino-Commands]
 other = "Commandes de Rhino"
@@ -78,11 +78,19 @@ other = "Nouveautés de {{ .Params.included_in.since }}"
 [New-in-N]
 other = "Nouveau dans [VERSION]"
 
+# Call-to-action buttons on feature and story pages (modern-hero-ctas.html).
+# DO NOT TRANSLATE the [VERSION] placeholder.  It gets replaced with the correct version by a template.
+[hero-cta-buy]
+other = "Acheter Rhino [VERSION]"
+
+[hero-cta-eval]
+other = "Télécharger l’évaluation"
+
 [New-in-Rhino-7]
-other = "Nouveautés de Rhino 7"
+other = "Nouveautés de Rhino 7"
 
 [New-in-Rhino-8]
-other = "Nouveautés de Rhino 8"
+other = "Nouveautés de Rhino 8"
 
 [All-the-details]
 other = "Toutes les informations..."
@@ -92,17 +100,17 @@ other = "Bob ❤️ Revit 😘"
 
 # This is optionally shown as a header in some feature pages
 [new-in-rhino-7]
-other = "Nouveautés de Rhino 7"
+other = "Nouveautés de Rhino 7"
 
-# context: the bylines that sometimes show up under the title of a page.  Such as "par Scott Davidson..."
+# context: the bylines that sometimes show up under the title of a page.  Such as "by Scott Davidson..."
 [by]
 other = "par"
 
 # context: the bylines that sometimes show up under the title of a page, showing when the page was last updated
 [Last-updated]
-other = "Dernière mise à jour :"
+other = "Dernière mise à jour :"
 
-# context: the bylines that sometimes show up under the title of a page, joining the different authors.  Such as: "par Scott Davidson et..."s
+# context: the bylines that sometimes show up under the title of a page, joining the different authors.  Such as: "by Scott Davidson and..."s
 [and]
 other = "et"
 
@@ -136,7 +144,7 @@ other = "Trouver un revendeur"
 
 # context: page footer
 [Reseller]
-other = "revendeur"
+other = "Revendeur"
 
 # context: page footer
 [Privacy-Policy]
@@ -216,7 +224,7 @@ other = "Windows | Mac"
 other = "."
 
 # This gets rendered under the title in the header of the page.  It needs to be a specific width, so if it exceeds the english width too much,
-# it might be best to leave it untranslated or figure out a way to condense it.  This is much "marque" as it is words.
+# it might be best to leave it untranslated or figure out a way to condense it.  This is much "branding" as it is words.
 [product-tagline]
 other = "concevoir · modéliser · présenter · analyser · réaliser"
 
@@ -230,7 +238,7 @@ other = "Étudiant ou enseignant ?"
 
 # Title on homepage video caption
 [caption-rhino-7]
-other = "Rhino 7"
+other = "Rhino 7"
 
 # Subtitle on homepage video caption
 [caption-rhino-7-subtitle]
@@ -242,7 +250,7 @@ other = "SubD, Rhino.Inside.Revit, RemaillageQuad et bien plus maintenant inclus
 
 # Title on homepage
 [caption-rhino-8]
-other = "Rhino 8"
+other = "Rhino 8"
 
 # Subtitle on homepage caption
 [caption-rhino-8-subtitle]
@@ -250,7 +258,7 @@ other = "En avant"
 
 # Details of the Rhino 8 caption
 [caption-rhino-8-details]
-other = "Disponible maintenant avec EnveloppeMaillée, les plis de SubD, amélioration de la vitesse dans Mac, et bien plus."
+other = "Disponible maintenant avec EnveloppeMaillée, plis de SubD, vitesse améliorée sur Mac, et bien plus."
 
 # Link title on homepage video captions
 [caption-learn-more]
@@ -266,7 +274,7 @@ other = ", ou "
 
 # Link title on homepage video captions
 [caption-buy]
-other = "Achat"
+other = "Acheter"
 
 # Title on homepage video caption
 [caption-rhino-refined]
@@ -314,7 +322,7 @@ other = "Filtrer..."
 
 # {{< subscribe >}} shortcode (WWW-3622)
 [subscribe]
-other = "S'abonner"
+other = "S’abonner"
 
 [subscribed]
 other = "Abonné"
@@ -323,10 +331,12 @@ other = "Abonné"
 other = "Une erreur s'est produite. Veuillez réessayer."
 
 [subscribe-sign-in-message]
-other = "Veuillez vous connecter à votre compte Rhino pour vous abonner à cette lettre d'informations."
+other = "Connectez-vous à votre compte Rhino pour vous inscrire à cette lettre d’informations."
 
 [sign-in-button]
 other = "Se connecter"
 
 [close]
 other = "Fermer"
+[what-youll-learn]
+other = "Ce que vous apprendrez"

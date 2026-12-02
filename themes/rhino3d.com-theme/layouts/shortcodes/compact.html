@@ -1,3 +1,17 @@
-<div class='compact'>
+{{- /*
+  compact.html — paragraphs with no gaps between them.
+
+    {{< compact >}}…{{< /compact >}}
+    {{< compact size="small" >}}#### Title … one link per paragraph{{< /compact >}}
+
+  Params: size — optional "small": smaller text and headings, for link lists.
+  Styles: assets/scss/_page/_index.scss (.compact), _shortcodes/_compact.scss (small).
+*/ -}}
+{{- $size := .Get "size" | default "" -}}
+{{- if and (ne $size "") (ne $size "small") -}}
+<span class="shortcode-error">Error: compact: size must be "small", got {{ printf "%q" $size }}.</span>
+{{- else -}}
+<div class='compact{{ if eq $size "small" }} compact-small{{ end }}'>
     {{ .Inner | .Page.RenderString }}
 </div>
+{{- end -}}

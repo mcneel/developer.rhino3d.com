@@ -29,12 +29,16 @@
         </div>
     </div>
     <div class="footer-middle">
+        {{- /* Optional so other sites that share this theme can omit it. */}}
+        {{- with .Site.Params.instagramURL }}
+        <a href="{{ . }}" aria-label="Instagram" class="fab fa-instagram" style="padding: 10px; font-size: 30px; text-decoration: none;" target="_blank" rel="noopener noreferrer"></a>
+        {{- end }}
+        <a href="{{ .Site.Params.linkedinURL }}" aria-label="LinkedIn" class="fab fa-linkedin" style="padding: 10px; font-size: 30px; text-decoration: none;" target="_blank" rel="noopener noreferrer"></a>
         <a href="{{ .Site.Params.facebookURL }}" aria-label="Facebook" class="fab fa-facebook" style="padding: 10px; font-size: 30px; text-decoration: none;" target="_blank" rel="noopener noreferrer"></a>
         <!-- <a href="{{ .Site.Params.twitterURL }}" aria-label="Twitter" class="fab fa-twitter" style="padding: 10px; font-size: 30px; text-decoration: none;" target="_blank" rel="noopener noreferrer"></a> -->
-        <a href="{{ .Site.Params.linkedinURL }}" aria-label="LinkedIn" class="fab fa-linkedin" style="padding: 10px; font-size: 30px; text-decoration: none;" target="_blank" rel="noopener noreferrer"></a>
         <a href="{{ .Site.Params.youtubeURL }}" aria-label="YouTube" class="fab fa-youtube" style="padding: 10px; font-size: 30px; text-decoration: none;" target="_blank" rel="noopener noreferrer"></a>
         <a href="{{ .Site.Params.vimeoURL }}" aria-label="Vimeo" class="fab fa-vimeo" style="padding: 10px; font-size: 30px; text-decoration: none;" target="_blank" rel="noopener noreferrer"></a>
-        <a href="{{ .Site.Params.bloggerURL }}" aria-label="Blogger" class="fa"
+        <a href="{{ .Site.Params.bloggerURL }}" aria-label="Blog" class="fa"
             style="padding: 10px; font-size: 30px; text-decoration: none;  display: inline-flex" target="_blank"
             rel="noopener noreferrer"><img alt="Blogger icon" src="/images/blogger.svg"></a>
         <a href="{{ .Site.Params.food4rhinoURL }}" aria-label="Food4Rhino" class="fa"

@@ -1,3 +1,16 @@
+{{- /*
+  image.html — an image from this page's bundle, another bundle
+  ("../other/pic.png"), a site path or a URL. Named params: url, alt, class,
+  width, height, plus:
+
+    credit       optional — name to credit for the image (e.g. the designer
+                 of a rhino3dzine story). Shown as a small "Photo courtesy of: <name>"
+                 line; over the picture when it is a card's media.
+    credit-link  optional — URL the name links to (e.g. the source story)
+
+  The label comes from i18n ("image_credit"). Styles:
+  assets/scss/_shortcodes/_image-credit.scss.
+*/ -}}
 {{ $url := "" }}
 {{ $alt := "" }}
 {{ $class := "" }}
@@ -24,27 +37,27 @@
     {{- /* Handle relative paths to other page bundles */ -}}
     {{- $fileName := path.Base $imageName -}}
     {{- $relDir := path.Dir $imageName -}}
-    {{- $currentDir := .Page.File.Dir -}}
-    {{- $targetPath := path.Join $currentDir $relDir -}}
-    {{- $targetPage := .Site.GetPage $targetPath -}}
+    {{- /* Absolute path: a relative GetPage ref can match a same-named page
+           elsewhere in the site (ru's /6/features/ for "features"), which then
+           hides the right bundle. */ -}}
+    {{- $targetPath := path.Join "/" .Page.File.Dir $relDir -}}
     {{- $image := "" -}}
-    {{- if $targetPage -}}
-        {{- $image = $targetPage.Resources.GetMatch $fileName -}}
-        {{- /* If resource not found, try the English translation of the target page */ -}}
+    {{- /* This language first, then English, where bundle images usually live. */ -}}
+    {{- $sites := slice .Site -}}
+    {{- with index (where site.Sites "Language.Lang" "en") 0 -}}
+        {{- if ne .Language.Lang $.Site.Language.Lang -}}{{- $sites = $sites | append . -}}{{- end -}}
+    {{- end -}}
+    {{- range $sites -}}
         {{- if not $image -}}
-            {{- range $targetPage.Translations -}}
-                {{- if eq .Language.Lang "en" -}}
-                    {{- $image = .Resources.GetMatch $fileName -}}
-                {{- end -}}
+            {{- with .GetPage $targetPath -}}
+                {{- $image = .Resources.GetMatch $fileName -}}
             {{- end -}}
-        {{- end -}}
-    {{- else -}}
-        {{- /* Target page not found in current language, try to find it in English site */ -}}
-        {{- $enSite := index (where site.Sites ".Language.Lang" "en") 0 -}}
-        {{- if $enSite -}}
-            {{- $enTargetPage := $enSite.GetPage $targetPath -}}
-            {{- if $enTargetPage -}}
-                {{- $image = $enTargetPage.Resources.GetMatch $fileName -}}
+            {{- /* The file may sit in a subfolder of the bundle (…/page/images/pic.png):
+                   no page at that path, so look in the parent bundle for images/pic.png. */ -}}
+            {{- if not $image -}}
+                {{- with .GetPage (path.Dir $targetPath) -}}
+                    {{- $image = .Resources.GetMatch (path.Join (path.Base $targetPath) $fileName) -}}
+                {{- end -}}
             {{- end -}}
         {{- end -}}
     {{- end -}}
@@ -68,4 +81,10 @@
     {{- end -}}
 {{- end -}}
 
+{{- /* The credit goes on the line right after <img>: markdown then keeps both
+       in one raw HTML block instead of wrapping them in a <p>, so a card still
+       sees a bare <img> as its media. */}}
 <img src="{{ $.Scratch.Get "imageURL" }}" alt="{{ $alt }}" class="{{ $class }}" width="{{ $width }}" height="{{ $height }}">
+{{ with and .IsNamedParams (.Get "credit") -}}
+<span class="image-credit">{{ i18n "image_credit" }}: {{ with $.Get "credit-link" }}<a href="{{ . }}" target="_blank" rel="noopener">{{ $.Get "credit" }}</a>{{ else }}{{ $.Get "credit" }}{{ end }}</span>
+{{- end }}

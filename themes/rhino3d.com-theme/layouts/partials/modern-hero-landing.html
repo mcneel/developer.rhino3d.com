@@ -1,0 +1,86 @@
+{{- /*
+  modern-hero-landing.html — full-bleed photo hero for modern_style landing
+  pages (`page_options.modern_hero = "landing"`), e.g. the Rhino 9 launch page.
+  Dark gradient over a background image, eyebrow, multi-line headline, lead,
+  call-to-action buttons and an optional news-ticker bar along the bottom edge
+  that scrolls a list of items (pure CSS, styles in _modern-landing.scss).
+
+  Reads the `[modern]` front-matter table — all strings live in front matter,
+  so translators own them like any other page text:
+    eyebrow       string    — small mono label above the headline
+    headline      [string]  — headline lines, one per array entry (default .Title)
+    lead          string    — deck text (falls back to .Description)
+    hero_image    string    — background image: page-bundle path or URL (required)
+    hero_shift    number    — move the image down this many pixels from
+                  centered, to show more of its top; it stops at the image's
+                  top edge, so no gap opens on narrow screens. Optional,
+                  default 0.
+    hero_credit   string    — name to credit for the hero image; shown as a small
+                  "Photo courtesy of: <name>" at the right end of the button
+                  row (optional)
+    hero_credit_url string  — URL the credit links to, e.g. the source story
+    ctas          [{label, url, style}] — buttons; style "primary" (default) or
+                  "ghost" (outline)
+    ticker        [string]  — items scrolled in the news-ticker bar, e.g. new
+                  command names; omit to hide the bar
+    ticker_label  string    — the red label block at the start of the bar, e.g.
+                  "New in Rhino 9" (required when ticker is set)
+
+  The ticker list is rendered twice and the track slides by exactly one copy,
+  so the loop is seamless; the second copy is aria-hidden and its links are
+  out of the tab order. Scroll speed scales with the number of items
+  (--ticker-duration), so long lists don't race. Each item that is a Rhino
+  command listed in some page's `commands` front matter links to that page
+  (partials/command-pages.html picks the newest feature page); others link
+  to their topic in the Rhino help (version: the page's `since`, at least
+  latestRhinoVersion).
+*/ -}}
+{{- $m := .Params.modern | default dict -}}
+{{- if not $m.hero_image }}{{ errorf "%s: modern_hero = \"landing\" needs [modern] hero_image" .File.Path }}{{ end -}}
+{{- if and $m.ticker (not $m.ticker_label) }}{{ errorf "%s: [modern] ticker needs a ticker_label" .File.Path }}{{ end -}}
+{{- $shift := $m.hero_shift | default 0 -}}
+{{- if or (not (in (slice "int" "int64" "float64") (printf "%T" $shift))) (lt $shift 0) }}{{ errorf "%s: [modern] hero_shift must be a number of pixels, 0 or more" .File.Path }}{{ end -}}
+{{- $src := partial "resolve-image-src.html" (dict "Page" . "Destination" $m.hero_image) -}}
+<header class="modern-hero-landing"{{ with $shift }} style="--landing-hero-shift: {{ . }}px;"{{ end }}>
+  {{- /* An <img>, not a background url() in the style attribute: the production proxy rewrites quoted URLs and broke that attribute (WWW-3574). */}}
+  <img class="modern-hero-landing__image" src="{{ $src }}" alt="" fetchpriority="high">
+  <div class="modern-hero-landing__inner">
+    {{- with $m.eyebrow }}<p class="modern-hero-landing__eyebrow">{{ . }}</p>{{ end }}
+    <h1 class="modern-hero-landing__title">
+      {{- with $m.headline }}{{ range $i, $line := . }}{{ if $i }}<br>{{ end }}{{ $line }}{{ end }}{{ else }}{{ partial "page-title.html" .Title }}{{ end -}}
+    </h1>
+    {{- with (or $m.lead .Description) }}<p class="modern-hero-landing__lead">{{ . }}</p>{{ end }}
+    {{- if or $m.ctas $m.hero_credit }}
+    <div class="modern-hero-landing__ctas">
+      {{- range $m.ctas }}
+      {{- $url := partial "resolve-link.html" (dict "page" $ "url" .url) }}
+      <a class="modern-hero-landing__cta modern-hero-landing__cta--{{ .style | default "primary" }}" href="{{ $url }}">{{ .label }}</a>
+      {{- end }}
+      {{- with $m.hero_credit }}
+      <p class="modern-hero-landing__credit image-credit">{{ i18n "image_credit" }}: {{ with $m.hero_credit_url }}<a href="{{ . }}" target="_blank" rel="noopener">{{ $m.hero_credit }}</a>{{ else }}{{ . }}{{ end }}</p>
+      {{- end }}
+    </div>
+    {{- end }}
+  </div>
+  {{- with $m.ticker }}
+  <div class="modern-hero-landing__ticker" role="region" aria-label="{{ $m.ticker_label }}" style="--ticker-duration: {{ printf "%.1f" (div (mul (len .) 9.0) 5) }}s;">
+    <span class="modern-hero-landing__ticker-label">{{ $m.ticker_label }}</span>
+    {{- $cmdPages := partialCached "command-pages.html" site site.Language.Lang }}
+    {{- /* Commands without a page link to their help topic; version as in rhino-command.html (WWW-3727). */}}
+    {{- $docVersion := string (math.Max (int site.Params.latestRhinoVersion) (int ($.Params.since | default 0))) }}
+    {{- $docBase := printf "https://docs.mcneel.com/rhino/%s/help/%s" $docVersion site.Params.docLang }}
+    <div class="modern-hero-landing__ticker-viewport">
+      <div class="modern-hero-landing__ticker-track">
+        {{- range $copy := slice 1 2 }}
+        <ul class="modern-hero-landing__ticker-list"{{ if eq $copy 2 }} aria-hidden="true"{{ end }}>
+          {{- range $cmd := $m.ticker }}
+          {{- with index $cmdPages (lower $cmd) }}<li><a href="{{ .RelPermalink }}"{{ if eq $copy 2 }} tabindex="-1"{{ end }}>{{ $cmd }}</a></li>
+          {{- else }}<li><a href="{{ $docBase }}/index.htm#commands/{{ lower $cmd }}.htm" target="_blank" rel="noopener"{{ if eq $copy 2 }} tabindex="-1"{{ end }}>{{ $cmd }}</a></li>{{ end }}
+          {{- end }}
+        </ul>
+        {{- end }}
+      </div>
+    </div>
+  </div>
+  {{- end }}
+</header>

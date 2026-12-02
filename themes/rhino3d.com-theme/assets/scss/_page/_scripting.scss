@@ -34,3 +34,15 @@
     font-size: small;
     color: #6c6c6c;
   }
+
+// Redesigned page only (bar follows full-width-item bands): cancel the global
+// table margin and td underline from _page/_index.scss; this table is layout only.
+.full-width-item ~ .full-width-bar {
+  table {
+    margin-bottom: 0;
+  }
+
+  td {
+    border-bottom: none;
+  }
+}

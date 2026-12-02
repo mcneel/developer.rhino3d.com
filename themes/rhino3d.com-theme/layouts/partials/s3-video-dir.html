@@ -1,0 +1,7 @@
+{{- /*
+  s3-video-dir.html — the URL of a self-hosted video's folder, which holds
+  <id>-1080p.mp4, the poster <id>.jpg and captions <name>.vtt (name from
+  s3-video-track-name.html). Call with the folder name; returns a string
+  ending in "/". script/s3-video.js builds the same URLs for ?video_id=.
+*/ -}}
+{{- return printf "https://www.rhino3d.com/static-media/video/%s/" . -}}

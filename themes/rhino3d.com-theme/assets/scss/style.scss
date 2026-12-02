@@ -37,19 +37,20 @@
 @import "_partial/card";
 @import "_partial/call-out";
 @import "_partial/details";
-@import "_partial/platform-switch";
 @import "_partial/masonry";
 @import "_partial/mask";
 @import "_partial/comparison_table";
 @import "_partial/app-engine-html";
+@import "_partial/dev-region";
 
 @import "_shortcodes/_left-selector-cards";
-@import "_shortcodes/_link-card";
 @import "_shortcodes/_tabs";
 @import "_shortcodes/_testimonial";
 @import "_shortcodes/_link-select";
 @import "_shortcodes/_section-wizard";
 @import "_shortcodes/_term";
+@import "_site/shortcodes";
+@import "_shortcodes/_full-width-item";
 
 /* Placed here to override the partial card style in the learn page galleries */
 /* TODO:: Dan wants to fix Card styling so this is not neccesary. */
@@ -68,12 +69,19 @@
 // content). Scoped under .modern-guide; imported after _custom for the same
 // cascade reason.
 @import "_page/modern-style";
+// modern_hero = "landing" pages (hero + {{< landing-section >}} bands); uses
+// modern-style's tokens and %rh-inner, so it has to come after it.
+@import "_page/modern-landing";
 
 // {{< card-container >}} / {{< checklist >}} / {{< button >}} and card-gallery's
 // `columns` grid. After modern-style so the fixed-column grid rule outranks
 // its auto-fill .gallery-container rule.
 @import "_shortcodes/_card";
+@import "_shortcodes/_image-credit";
 @import "_shortcodes/_button";
+@import "_site/shortcodes-after-button";
+@import "_shortcodes/_search-box";
+@import "_shortcodes/_compact";
 @import "_shortcodes/_subscribe";
 // {{< call-out type="accordion" >}}: after modern-style, whose .call-out reset
 // it has to outrank at equal specificity.
@@ -81,6 +89,13 @@
 // {{< segmented >}}: after modern-style, which is where the shortcode's own
 // <style> block used to sit in the cascade (last, in the body).
 @import "_shortcodes/_segmented";
+@import "_shortcodes/_os-content";
+@import "_site/shortcodes-after-os-content";
+@import "_shortcodes/_video-jump";
+@import "_shortcodes/_vimeo";
+@import "_shortcodes/_image-fade";
+// {{< sidebar >}}: after modern-style, whose h2/li sizes it overrides.
+@import "_shortcodes/_sidebar";
 
 /* Static (collapsed-by-default) navbar for sites with navBarShouldResize = false.
    Must come before the site override so sites can still re-tune it. */

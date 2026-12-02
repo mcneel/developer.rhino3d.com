@@ -29,6 +29,9 @@
     background  white (default) | gray | transparent
     hover       none | shadow | lift | accent. Default: shadow when the card
                 is clickable, none otherwise.
+    media       top (default) | left | right — where the media slot (a picture
+                as the first block) sits: a flush 16:9 strip on top, or filling
+                one side of the card at full height (stacks on top on phones)
     class       extra class names
 
   Values are not validated here — the caller does that, so the error names the
@@ -42,6 +45,7 @@
 {{- $padding := .padding | default "medium" -}}
 {{- $background := .background | default "white" -}}
 {{- $class := .class | default "" -}}
+{{- $media := .media | default "top" -}}
 {{- /* render-heading.html (untrimmed template) leaves runs of whitespace-only
        lines before every heading; squash them so the card survives a wrapping
        shortcode's markdown pass (goldmark ends an HTML block at a blank line). */ -}}
@@ -67,6 +71,7 @@
 {{- $hover := .hover | default (cond $linked "shadow" "none") -}}
 {{- $classes := slice "rh-card" (printf "rh-card-radius-%s" $radius) (printf "rh-card-border-%s" $border) (printf "rh-card-pad-%s" $padding) (printf "rh-card-bg-%s" $background) -}}
 {{- if eq $shadow "always" }}{{ $classes = $classes | append "rh-card-shadow" }}{{ end -}}
+{{- if ne $media "top" }}{{ $classes = $classes | append (printf "rh-card-media-%s" $media) }}{{ end -}}
 {{- if ne $hover "none" }}{{ $classes = $classes | append (printf "rh-card-hover-%s" $hover) }}{{ end -}}
 {{- if $linked }}{{ $classes = $classes | append "rh-card-linked" }}{{ end -}}
 {{- if ne $class "" }}{{ $classes = $classes | append $class }}{{ end -}}

@@ -22,7 +22,11 @@
     loginLabel       sign-in button in the dialog (default: i18n "sign-in-button")
     class            extra class names on the widget, e.g. fixed-bottom-left
     container        id of an element the widget moves into on load
-                     (toc-top-container / toc-bottom-container). Legacy.
+                     (toc-top-container / toc-bottom-container — both the
+                     classic and the modern_style TOC have them). When the
+                     TOC is hidden (small screens) a modern_style page shows
+                     the widget at the top of the content instead; a classic
+                     page leaves it where it was written.
 
   Body (optional): markdown shown in the dialog when the visitor is signed
   out (default: i18n "subscribe-sign-in-message"). Every visible string is a
@@ -62,7 +66,7 @@
 <span class="rh-subscribe-text-subscribed">{{ $subscribedLabel }}</span>
 </button>
 <span class="rh-subscribe-error" role="alert" hidden>{{ i18n "subscribe-failed" }}</span>
-<dialog class="rh-subscribe-dialog" aria-label="{{ $label }}">
+<dialog class="rh-subscribe-dialog" aria-label="{{ $label }}" tabindex="-1">
 <div class="rh-subscribe-dialog-header">
 <p class="rh-subscribe-dialog-title">{{ $label }}</p>
 <button type="button" class="rh-subscribe-dialog-close" aria-label="{{ i18n "close" }}"><i class="fas fa-times" aria-hidden="true"></i></button>

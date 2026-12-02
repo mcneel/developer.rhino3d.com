@@ -7,12 +7,19 @@
   page_options.toc_collapse (off by default) hides nested items and reveals only
   the active section's children (adds the .modern-toc--collapse modifier).
   An optional parent back-link is shown when page_options.toc_back is set.
+  #toc-top-container / #toc-bottom-container are empty slots (same ids as the
+  classic toc.html) that a shortcode can move itself into on load, e.g.
+  {{< subscribe … container="toc-bottom-container" >}}. Keep them free of
+  whitespace: the CSS uses :empty to size the TOC around them. With the TOC
+  hidden (≤980px) the widget goes to #toc-mobile-container (modern-guide.html).
 */ -}}
 <nav class="modern-toc{{ if .Params.page_options.toc_numbers }} modern-toc--numbered{{ end }}{{ if .Params.page_options.toc_collapse }} modern-toc--collapse{{ end }}" aria-label="On this page">
+  <div id="toc-top-container" class="modern-toc__slot modern-toc__slot--top"></div>
   {{- if .Params.page_options.toc_back }}
   <a class="modern-toc__back" href="{{ .Parent.RelPermalink }}">&lt; {{ .Parent.Title }}</a>
   {{- end }}
   <div id="TableOfContents" class="scrollbar">
     {{- partial "toc-inner.html" . -}}
   </div>
+  <div id="toc-bottom-container" class="modern-toc__slot modern-toc__slot--bottom"></div>
 </nav>

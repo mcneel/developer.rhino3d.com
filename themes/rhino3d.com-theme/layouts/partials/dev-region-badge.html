@@ -1,0 +1,8 @@
+{{- /* hugo server only: which sales region this page renders for. Set by the
+  "hugo serve english (pick region)" VS Code task (MCNEEL_REGION). */ -}}
+{{- if and hugo.IsServer (.Page.Store.Get "uses_region") -}}
+{{- $region := .Params.MCNEEL_REGION | default (getenv "MCNEEL_REGION") -}}
+<div class="dev-region-badge" title="{{ T "dev_region_hint" }}">
+  {{- with $region }}{{ T "dev_region" (dict "Region" .) }}{{ else }}{{ T "dev_region_all" }}{{ end -}}
+</div>
+{{- end -}}
