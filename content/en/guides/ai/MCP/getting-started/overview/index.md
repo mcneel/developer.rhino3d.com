@@ -43,6 +43,25 @@ meta = ["10 min", "Rhino 8 for Windows / Mac", "Beginner"]
 This guide assumes you have [Rhino 3D](https://www.rhino3d.com/download/) already installed and licensed.
 {{< /call-out >}}
 
+Run Rhino through an existing AI assitant thru the **RhinoMCP server**.  The AI assistant you already work in can drive Rhino and Grasshopper from whichever *surface* fits your setup: a terminal, a desktop app, or your code editor.
+
+The RhinoMCP server requires a separate AI client and some setup, but moving the AI outside the Rhino window turns it from an in-canvas assistant into an *autonomous director*. It keeps your viewport clean, stays alive if Rhino crashes, and can coordinate Rhino alongside the rest of the tools on your computer.
+
+Run the `MCPConnect` command, and Rhino becomes a Model Context Protocol (MCP) tool server.
+
+| Surface | MCP-Compatible Clients |
+| :-- | :-- |
+| *Terminal* | [Anthropic Claude Code CLI](https://claude.ai/code) (`claude`), [OpenAI Codex CLI](https://github.com/openai/codex) (`codex`), [Google Antigravity CLI](https://antigravity.google) (`agy`), [xAI Grok Build CLI](https://x.ai/build) (`grok`), [Block Goose CLI](https://block.github.io/goose/) (`goose`), [Cognition Devin CLI](https://cli.devin.ai) (`devin`) |
+| *Desktop* | [Claude Desktop](https://claude.ai/download), [ChatGPT Desktop](https://chatgpt.com), [Antigravity App](https://antigravity.google), [Goose Desktop](https://block.github.io/goose/), [LM Studio](https://lmstudio.ai) |
+| *IDE* | [VS Code](https://code.visualstudio.com/), [Antigravity IDE](https://antigravity.google), [Cursor](https://cursor.com), [Devin Desktop](https://devin.ai/desktop) (formerly Windsurf), [Zed](https://zed.dev) |
+
+* **Quickest start** - in Claude Desktop, install the connector, and it sets up the Rhino plugin for you.
+* **Rhino on demand** - the assistant can start, close, and restart Rhino, and open, save, and switch between files.
+* **Parallel agents** - work with several copies of Rhino 8 and Rhino 9 at the same time.
+* **Survives a crash** - the server reaches Rhino through a router, so it can load, test, and debug plugins and keep working even if Rhino goes down.
+* **One conversation, many tools** - combine Rhino with the client's other tools and connections.
+* **Local models** - run an open-weight model on your own machine, and work without sending anything over the Internet.
+
 In about ten minutes you'll have your AI assistant making geometry in your Rhino and/or Grasshopper window. We'll do it in a couple steps:
 
 ## Pick an AI assistant
