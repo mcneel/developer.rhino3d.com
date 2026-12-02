@@ -1,0 +1,39 @@
+{{- /*
+  Code fences. Same output as Hugo's default, plus line highlights (WWW-2802):
+    ```cs {hl_lines=[2,"4-6"] id="add-circle" linenos=true}
+  Style guide: "Code Blocks" > "Highlight Lines".
+*/ -}}
+{{- $opts := dict }}
+{{- $hl := slice }}
+{{- range $k, $v := .Options }}
+  {{- if eq $k "hl_lines" }}
+    {{- if reflect.IsSlice $v }}
+      {{- /* Hugo gives [2,"4-6"] as zero-based pairs: [[1 1] [3 5]] */}}
+      {{- range $v }}
+        {{- $hl = $hl | append (printf "%d-%d" (add (index . 0) 1) (add (index . 1) 1)) }}
+      {{- end }}
+    {{- else }}
+      {{- $hl = split (trim (replaceRE `[\s,]+` "," (string $v)) ",") "," }}
+    {{- end }}
+  {{- else }}
+    {{- $opts = merge $opts (dict $k $v) }}
+  {{- end }}
+{{- end }}
+{{- /* Read before transform.Highlight, which changes "inline" to true in $opts */}}
+{{- $linenos := string (.Options.linenos | default "") }}
+
+{{- /* code-lines.js draws hl_lines, so the same look works with Chroma and highlight.js */}}
+{{- $html := transform.Highlight .Inner .Type $opts }}
+
+{{- $extra := "" }}
+{{- with $hl }}{{ $extra = printf `%s data-hl-lines="%s"` $extra (htmlEscape (delimit . ",")) }}{{ end }}
+{{- with $linenos }}{{ $extra = printf `%s data-linenos="%s"` $extra (htmlEscape .) }}{{ end }}
+{{- range $k, $v := .Attributes }}
+  {{- if eq $k "class" }}
+    {{- $html = replace $html `<div class="highlight"` (printf `<div class="highlight %s"` (htmlEscape $v)) 1 }}
+  {{- else }}
+    {{- $extra = printf `%s %s="%s"` $extra (htmlEscape $k) (htmlEscape (string $v)) }}
+  {{- end }}
+{{- end }}
+{{- $html = replace $html `<div class="highlight` (printf `<div%s class="highlight` $extra) 1 }}
+{{- $html | safeHTML }}

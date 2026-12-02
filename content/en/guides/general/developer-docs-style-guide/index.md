@@ -249,6 +249,52 @@ The abbreviation after the first set of back-ticks is the language code for synt
 
 A complete list of language aliases can be found in [the individual source files](https://github.com/isagalaev/highlight.js/tree/master/src/languages) for highlight.js.
 
+#### Highlight Lines
+
+To highlight lines in a code block, add `hl_lines` after the language abbreviation. To link to the lines, also add an `id`:
+
+````markdown
+```cs {hl_lines=[3,"5-6"] id="add-circle" linenos=true}
+````
+
+yields:
+
+```cs {hl_lines=[3,"5-6"] id="add-circle" linenos=true}
+public static Rhino.Commands.Result AddCircle(Rhino.RhinoDoc doc)
+{
+  Rhino.Geometry.Point3d center = new Rhino.Geometry.Point3d(0, 0, 0);
+  const double radius = 10.0;
+  Rhino.Geometry.Circle c = new Rhino.Geometry.Circle(center, radius);
+  if (doc.Objects.AddCircle(c) != Guid.Empty)
+  {
+    doc.Views.Redraw();
+    return Rhino.Commands.Result.Success;
+  }
+  return Rhino.Commands.Result.Failure;
+}
+```
+
+* Write each line number, or a range in quotes. `hl_lines="3 5-6"` is also correct.
+* Line 1 is the first line of the block, also when you set `linenostart`.
+* `linenos=true` shows line numbers. It is optional. `linenostart=10` starts the numbers at 10. The old `{{</* div class="line-numbers" */>}}` method also shows line numbers.
+
+**Link to Lines**
+
+A link can highlight lines in a code block. The page scrolls to the lines. For example, [this link highlights lines 8 to 9 above](#add-circle-L8-L9).
+
+* `#add-circle-L8` highlights line 8 of the block with `id="add-circle"`.
+* `#add-circle-L8-L9` highlights lines 8 to 9.
+* `#code-2-L8` highlights line 8 of the second code block on the page. Use this form only if the block has no `id`.
+* `#L8` highlights line 8 of the first code block on the page.
+
+The numbers in the link are the line numbers on the page. If you set `linenostart`, they start at that number.
+
+To make a link, click a line number. To select a range, click the first line number, then shift-click the last line number. Then copy the link from the address bar. You can click line numbers only on blocks that show them.
+
+{{< call-out note "Use an id" >}}
+Give the block an `id` before you link to it. Without an `id`, the link breaks when someone adds a code block above it.
+{{< /call-out >}}
+
 ### Horizontal Rules
 
 Horizontal rules (lines) are created by using three dashes:
