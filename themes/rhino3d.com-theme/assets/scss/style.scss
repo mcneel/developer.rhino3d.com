@@ -96,6 +96,8 @@
 @import "_shortcodes/_image-fade";
 // {{< sidebar >}}: after modern-style, whose h2/li sizes it overrides.
 @import "_shortcodes/_sidebar";
+// After modern-style, so line highlights draw on top of its code panels.
+@import "_partial/code-lines";
 
 /* Static (collapsed-by-default) navbar for sites with navBarShouldResize = false.
    Must come before the site override so sites can still re-tune it. */

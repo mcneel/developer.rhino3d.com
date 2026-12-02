@@ -1,0 +1,31 @@
+// Line highlights in code blocks (WWW-2802). code-lines.js sets the classes.
+// Chroma lines are <span>s; highlight.js line-numbers rows are <tr>s.
+pre {
+  .code-line-hl {
+    background-color: #fff8c5;
+  }
+
+  // A line from the URL. After .code-line-hl so it wins on the same line.
+  .code-line-target {
+    background-color: #ffe08a;
+  }
+
+  .code-line-link {
+    cursor: pointer;
+  }
+
+  // So a highlight goes across the full block, not only under the text.
+  table.hljs-ln {
+    width: 100%;
+  }
+
+  td.hljs-ln-numbers {
+    width: 1%;
+    white-space: nowrap;
+  }
+}
+
+// _override.scss shows the numbers as display:block, which breaks the full-width table.
+.line-numbers pre td.hljs-ln-numbers {
+  display: table-cell;
+}

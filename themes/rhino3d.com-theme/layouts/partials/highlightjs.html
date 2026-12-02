@@ -3,7 +3,11 @@
 <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.5.1/languages/yaml.min.js" integrity="sha384-vLBVpaJcrTRsLBHhkvU9neJTiLqRgYWBnEg3o4eLgTKw1+hWbSr/QaNuSB9XWftA" crossorigin="anonymous"></script>
 <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.5.1/languages/powershell.min.js" integrity="sha384-5dY/Kkeznu4IIDRQyT6jL9e1XwSy39f1/sqYLFifcz2CfKQe9AunCsb7lBEeMh+f" crossorigin="anonymous"></script>
 <script type="text/javascript" src="{{ (resources.Get "/script/highlightjs-line-numbers.js" | resources.Fingerprint).Permalink }}"></script>
+{{- /* Loaded here, not only in js-scripts, because it must change linenos blocks before highlightAll (WWW-2802) */}}
+{{- .Page.Store.Set "code_lines_loaded" true }}
+<script type="text/javascript" src="{{ (resources.Get "/script/code-lines.js" | resources.Fingerprint).Permalink }}"></script>
 
+<script>codeLines.prepareHljs();</script>
 <script>hljs.highlightAll();</script>
 <script>hljs.initLineNumbersOnLoad();</script>
 
