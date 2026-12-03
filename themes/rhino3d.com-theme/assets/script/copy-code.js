@@ -31,6 +31,14 @@
   function codeText(panel) {
     var codes = panel.querySelectorAll('pre code');
     var code = codes.length ? codes[codes.length - 1] : panel;
+    // highlightjs-line-numbers makes a table; innerText of a table adds tabs and blank lines (WWW-3959).
+    var lines = code.querySelectorAll('td.hljs-ln-code');
+    if (lines.length) {
+      return Array.prototype.map.call(lines, function(td) {
+        // The plugin draws an empty line as one space.
+        return td.textContent === ' ' ? '' : td.textContent;
+      }).join('\n');
+    }
     return code.innerText;
   }
 
