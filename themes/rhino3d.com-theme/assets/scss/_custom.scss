@@ -999,14 +999,32 @@ table.multiline-middle img{
 
 /* 
 ##################################################################
-# Copy Code Button for Code Blocks
+# Code block buttons: copy and full screen (WWW-2803)
 ##################################################################
 */
 
-.copy-code-button {
+// Taller blocks scroll; the expand button shows them in full (WWW-2801).
+$code-block-max-height: 550px;
+
+.code-block {
+	position: relative;
+
+	> .code-block-panel {
+		max-height: $code-block-max-height;
+		overflow: auto;
+	}
+}
+
+.code-block-buttons {
 	position: absolute;
 	top: 8px;
 	right: 8px;
+	z-index: 10;
+	display: flex;
+	gap: 4px;
+}
+
+.code-block-button {
 	padding: 4px 8px;
 	font-size: 14px;
 	cursor: pointer;
@@ -1016,8 +1034,11 @@ table.multiline-middle img{
 	color: #666;
 	opacity: 0;
 	transition: opacity 0.2s ease-in-out, background-color 0.2s ease-in-out;
-	z-index: 10;
 	line-height: 1;
+
+	&[hidden] {
+		display: none;
+	}
 
 	&:hover {
 		background-color: #f0f0f0;
@@ -1026,6 +1047,11 @@ table.multiline-middle img{
 
 	&:focus {
 		outline: none;
+	}
+
+	&:focus-visible {
+		outline: 2px solid #337ab7;
+		outline-offset: 1px;
 	}
 
 	&.copied {
@@ -1039,10 +1065,88 @@ table.multiline-middle img{
 	}
 }
 
+.code-block:hover .code-block-button,
+.code-block:focus-within .code-block-button,
+.code-expand-overlay .code-block-button {
+	opacity: 1;
+}
+
+// No hover on touch screens, so always show the buttons there.
+@media (hover: none) {
+	.code-block-button {
+		opacity: 1;
+	}
+}
+
 pre {
 	position: relative;
+}
 
-	&:hover .copy-code-button {
-		opacity: 1;
+.code-expand-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 10000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 2vh 2vw;
+	background-color: rgba(0, 0, 0, 0.6);
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.code-expand-dialog {
+	position: relative;
+	width: 100%;
+	max-width: 1600px;
+	height: 100%;
+	background-color: white;
+	border-radius: 8px;
+	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+	overflow: hidden;
+
+	// Clear of the scroll bar of the body.
+	> .code-block-buttons {
+		right: 24px;
+	}
+}
+
+.code-expand-body {
+	height: 100%;
+	overflow: auto;
+
+	.code-expand-context,
+	.code-expand-clone {
+		width: auto;
+		max-width: none;
+		max-height: none;
+		margin: 0;
+		border: 0;
+		border-radius: 0;
+		overflow: visible;
+		background: transparent;
+	}
+
+	.code-expand-context {
+		padding: 0;
+	}
+}
+
+// The page behind the full-screen view does not scroll.
+html.code-expand-open {
+	overflow: hidden;
+}
+
+@media print {
+	.code-block > .code-block-panel {
+		max-height: none;
+		overflow: visible;
+	}
+
+	.code-block-buttons,
+	.code-expand-overlay {
+		display: none;
 	}
 }

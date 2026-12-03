@@ -340,3 +340,12 @@ other = "Sign in"
 other = "Close"
 [what-youll-learn]
 other = "What you'll learn"
+
+[code-copy]
+other = "Copy code to clipboard"
+
+[code-expand]
+other = "Show code in full screen"
+
+[code-close]
+other = "Close full screen"

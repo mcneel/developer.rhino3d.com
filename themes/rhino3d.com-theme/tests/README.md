@@ -122,6 +122,7 @@ Behaviour checks: the same pages, at the smallest and the largest width. The too
 - The navigation dropdowns open on hover
 - A link in the table of contents scrolls to its heading; the modern TOC on small screens
 - Tabs change the panel
+- Code blocks are 550 px tall or less, and the expand button opens the full-screen view and Escape closes it
 - Callouts open and close
 - The image lightbox on modern pages opens and closes with Escape
 

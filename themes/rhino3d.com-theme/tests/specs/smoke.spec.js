@@ -84,6 +84,26 @@ const probes = {
     const after = await box.evaluate((el) => el.classList.contains('open'));
     return before !== after ? 'toggles' : 'does not toggle';
   },
+  async codeBlockExpand(page) {
+    // Code blocks taller than 550px scroll, and the expand button shows them in full (WWW-2803).
+    const tallest = await page.evaluate(() => {
+      const pres = [...document.querySelectorAll('pre')].filter((p) => p.offsetParent);
+      if (!pres.length) return undefined;
+      return Math.max(...pres.map((p) => (p.closest('.code-block-panel') || p).getBoundingClientRect().height));
+    });
+    if (tallest === undefined) return undefined;
+    const size = tallest > 551 ? 'tallest block over 550px' : 'tallest block within 550px';
+    const btn = await firstVisible(page, '.code-block .expand-code-button:not([hidden])');
+    if (!btn) return `${size}, no expand button`;
+    await btn.hover();
+    await btn.click();
+    await page.waitForTimeout(300);
+    const opened = await page.locator('.code-expand-overlay:not([hidden])').count();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    const closed = !(await page.locator('.code-expand-overlay:not([hidden])').count());
+    return `${size}, expand opens=${!!opened} closesOnEscape=${closed}`;
+  },
   async lightbox(page) {
     if (!(await page.locator('.modern-lightbox').count())) return undefined;
     const img = await firstVisible(page, '.modern-guide figure img, .modern-guide .box img');

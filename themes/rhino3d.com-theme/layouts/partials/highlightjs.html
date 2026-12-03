@@ -11,8 +11,8 @@
 <script>hljs.highlightAll();</script>
 <script>hljs.initLineNumbersOnLoad();</script>
 
-<!-- Copy to clipboard for code blocks -->
-<script type="text/javascript" src="{{ (resources.Get "/script/copy-code.js" | resources.Fingerprint).Permalink }}"></script>
+<!-- Copy and full-screen buttons for code blocks -->
+<script type="text/javascript" src="{{ (resources.Get "/script/copy-code.js" | resources.Fingerprint).Permalink }}" data-copy-label="{{ i18n "code-copy" }}" data-expand-label="{{ i18n "code-expand" }}" data-close-label="{{ i18n "code-close" }}"></script>
 
 <script>
     function openCodeTab(evt, tabName) {
