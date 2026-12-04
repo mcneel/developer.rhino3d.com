@@ -110,6 +110,11 @@
 <script type="text/javascript" src="{{ (resources.Get "/script/s3-video.js" | resources.Fingerprint).Permalink }}"></script>
 {{- end -}}
 
+{{/*  {{< video-showcase >}}; the flag is set by the shortcode while .Content renders above.  */}}
+{{- if .Page.Store.Get "has_video_showcase" -}}
+<script type="text/javascript" src="{{ (resources.Get "/script/video-showcase.js" | resources.Fingerprint).Permalink }}"></script>
+{{- end -}}
+
 {{/*  {{< search-box filter="true" >}}; the flag is set by the shortcode while .Content renders above.  */}}
 {{- if .Page.Store.Get "has_search_filter" -}}
 <script type="text/javascript" src="{{ (resources.Get "/script/search-filter.js" | resources.Fingerprint).Permalink }}"></script>

@@ -1,0 +1,4 @@
+// LEGACY-HEADING-IDS (WWW-3950): the hidden old-ID anchor in a heading scrolls to the same place as the heading.
+.legacy-heading-id {
+  scroll-margin-top: inherit;
+}

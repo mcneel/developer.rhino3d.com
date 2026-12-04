@@ -1,0 +1,52 @@
+{{- /*
+  heading-ids.html — the IDs of a page's Markdown headings, in order (WWW-1221, WWW-3950).
+  render-heading.html uses it to give a translated page the English page's IDs.
+
+    {{ $h := partialCached "heading-ids.html" (dict "page" $page "renderer" .Page) $page.RelPermalink .Page.RelPermalink }}
+    {{ index $h.ids 0 }}
+
+  Context: page is the page to read; renderer is the page that is rendering now,
+  which renders shortcodes in heading text. Never render with another page, and
+  key the cache on both pages: else two pages can wait for each other until Hugo
+  times out.
+
+  Returns a dict with two slices, one item per "# heading" in the page's source,
+  also headings in block quotes and inside shortcodes such as card-container:
+    ids  the ID, made as Hugo makes it: from the visible text, with "-1", "-2" …
+         on repeats, and {#custom} IDs kept
+    raw  the source text through anchorize, link and picture URLs included.
+         Hugo 0.139 gives this as .Anchor to headings rendered by RenderString.
+*/ -}}
+{{- $page := .page -}}
+{{- $renderer := .renderer -}}
+{{- $ids := slice -}}
+{{- $raw := slice -}}
+{{- $seen := dict -}}
+{{- /* Like the old scan, "# " anywhere in a line counts (block quotes, shortcodes): a translated page lines up with its English page by position. */ -}}
+{{- range findRE `(?m)(?:^|[^#\n])#{1,6}[ \t]+.*\S` $page.RawContent -}}
+  {{- $text := replaceRE `^[^#]*#+[ \t]+|[ \t]+#+$` "" . -}}
+  {{- $id := "" -}}
+  {{- /* A trailing {#id .class} block sets the ID; it is never part of the text. */ -}}
+  {{- with findRESubmatch `\{[^{}]*#([^\s{}]+)[^{}]*\}\s*$` $text 1 -}}
+    {{- $id = index (index . 0) 1 -}}
+  {{- end -}}
+  {{- $text = replaceRE `\s*\{[^{}]*\}\s*$` "" $text -}}
+  {{- $raw = $raw | append (anchorize $text) -}}
+  {{- if not $id -}}
+    {{- /* Hugo's plain text keeps a picture's alt text and a link's text. */ -}}
+    {{- $text = replaceRE `!?\[([^\]]*)\]\([^)]*\)` "$1" $text -}}
+    {{- /* A "# " in the middle of a line can catch a closing shortcode without its opening one, which RenderString cannot render. */ -}}
+    {{- if findRE `\{\{[<%]\s*/` $text 1 -}}
+      {{- $text = replaceRE `\{\{[<%].*?[%>]\}\}` "" $text -}}
+    {{- end -}}
+    {{- if findRE `\{\{|[<&\\_]` $text 1 -}}
+      {{- $text = htmlUnescape (plainify ($renderer.RenderString (dict "display" "inline") $text)) -}}
+    {{- end -}}
+    {{- $id = anchorize $text -}}
+  {{- end -}}
+  {{- $n := index $seen $id | default 0 -}}
+  {{- $seen = merge $seen (dict $id (add $n 1)) -}}
+  {{- if gt $n 0 }}{{ $id = printf "%s-%d" $id $n }}{{ end -}}
+  {{- $ids = $ids | append $id -}}
+{{- end -}}
+{{- return dict "ids" $ids "raw" $raw -}}

@@ -340,3 +340,12 @@ other = "Přihlásit se"
 other = "Zavřít"
 [what-youll-learn]
 other = "Co se naučíte"
+
+[code-copy]
+other = "Kopírovat kód do schránky"
+
+[code-expand]
+other = "Zobrazit kód na celou obrazovku"
+
+[code-close]
+other = "Zavřít celou obrazovku"

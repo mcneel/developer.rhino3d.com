@@ -477,26 +477,59 @@ namespace Launch
       return location;
     }
 
+    /// Checks a file for smart quotes. For .md files, checks only the front matter.
     public static bool LintFile(string filePath)
     {
-      bool lintingDidSucceed = true;
-
       string fullFilePath = Path.GetFullPath(Path.Combine(RepoRootPath, filePath));
-    
-      // Check for smart-quotes
-      int lineCounter = 1;
-      foreach (string line in File.ReadLines(fullFilePath))
+
+      // A missing file must not block a deploy (see WWW-3627).
+      if (!File.Exists(fullFilePath))
       {
-        if (line.Contains(@"“") || line.Contains(@"”"))
-        {
-          lintingDidSucceed = false;
-          Console.WriteLine("error: smart-quotes found on line " + lineCounter.ToString() + " of " + filePath + ". Please use normal quotes with the proper preceeding escape backslash, like this: \\\"");
-          break;
-        }
-        lineCounter = lineCounter + 1;
+        Console.WriteLine("warning: lint file not found, skipped: " + filePath);
+        return true;
       }
 
-      return lintingDidSucceed;
+      bool frontMatterOnly = fullFilePath.EndsWith(".md", StringComparison.OrdinalIgnoreCase);
+      string fence = null;
+      int lineCounter = 0;
+      foreach (string line in File.ReadLines(fullFilePath))
+      {
+        lineCounter++;
+        if (frontMatterOnly)
+        {
+          string trimmed = line.TrimEnd();
+          if (fence == null)
+          {
+            // Front matter must start on line 1; markdown body text may use smart quotes.
+            if (trimmed != "---" && trimmed != "+++")
+              return true;
+            fence = trimmed;
+            continue;
+          }
+          if (trimmed == fence)
+            return true;
+        }
+
+        if (line.Contains('“') || line.Contains('”'))
+        {
+          Console.WriteLine("warning: smart-quotes found on line " + lineCounter.ToString() + " of " + filePath + ". Please use normal quotes with the proper preceeding escape backslash, like this: \\\"");
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    /// Lists all .md and .toml files under content/, relative to the repo root.
+    public static IEnumerable<string> ContentFilesToLint()
+    {
+      string contentPath = Path.Combine(RepoRootPath, "content");
+      if (!Directory.Exists(contentPath))
+        return Enumerable.Empty<string>();
+
+      return Directory.EnumerateFiles(contentPath, "*.*", SearchOption.AllDirectories)
+        .Where(f => f.EndsWith(".md", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".toml", StringComparison.OrdinalIgnoreCase))
+        .Select(f => Path.GetRelativePath(RepoRootPath, f));
     }
 
     public static List<string> ReadLintList()
@@ -507,7 +540,7 @@ namespace Launch
       if (File.Exists(pathToLintList)) {
         foreach (string line in System.IO.File.ReadLines(pathToLintList))
         {
-          if (!line.StartsWith('#'))
+          if (!line.StartsWith('#') && !string.IsNullOrWhiteSpace(line))
             lintList.Add(line.Trim());
         }
 
@@ -530,15 +563,17 @@ namespace Launch
       bool lintingDidSucceed = true;
 
       Console.WriteLine("Linting...");
-      List<string> lintList = ReadLintList();
-      
-      foreach (string lintFilePath in lintList) {
-        lintingDidSucceed = LintFile(lintFilePath);
-        if (!lintingDidSucceed) {
-          break;
-        }
+      var stopwatch = Stopwatch.StartNew();
+      int fileCount = 0;
+
+      // Report every bad file at once, so authors do not fix them one deploy at a time.
+      foreach (string lintFilePath in ContentFilesToLint().Concat(ReadLintList()).Distinct()) {
+        fileCount++;
+        if (!LintFile(lintFilePath))
+          lintingDidSucceed = false;
       }
 
+      Console.WriteLine("Linted {0} files in {1} ms.", fileCount, stopwatch.ElapsedMilliseconds);
       return lintingDidSucceed;
     }
 
@@ -552,10 +587,11 @@ namespace Launch
     {
       Directory.SetCurrentDirectory(RepoRootPath);
 
+      // Lint problems only warn: they must not block a build or a deploy (WWW-1856).
       if (args[0].StartsWith("lint")) {
-        int lintingReturn = Lint(true) ? 0 : 1;
-        System.Environment.Exit(lintingReturn);
-      } 
+        Lint(true);
+        System.Environment.Exit(0);
+      }
       else 
       {
         bool shouldServe = args[0].StartsWith("serve");
@@ -566,15 +602,11 @@ namespace Launch
         {
           if (VerifyHugo())
           {
-            bool lintingDidSucceed = Lint(false);
-            if (lintingDidSucceed) {
-              OpenBrowserToURL(Url);
-              if (shouldServe) {
-                ServeHugo(args);
-              }
-            } else {
-              Console.WriteLine("ERROR: Linting failed. The site will not serve properly. See errors above for details.");
-              return 1;
+            if (!Lint(false))
+              Console.WriteLine("WARNING: Linting found problems. Some pages may not translate or render properly. See warnings above.");
+            OpenBrowserToURL(Url);
+            if (shouldServe) {
+              ServeHugo(args);
             }
           }
           else

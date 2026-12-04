@@ -8,6 +8,8 @@
   Call with a dict: Page (required), id (folder name; empty on /video, where
   the script takes it from ?video_id=), texttrack (VTT base name, e.g. "en" or
   "ja"; no captions if empty), autoplay and loop (true/false).
+  A page with many players can set [page_options] video_preload = "none" so
+  nothing loads until a video is played (default "metadata").
 
   2023-11-13, Brian G
   Autoplay of video requires:
@@ -26,7 +28,7 @@
     <video
       controls
       {{ if .autoplay }}autoplay loop playsinline muted{{ else if .loop }}loop{{ end }}
-      preload="metadata"
+      preload="{{ .Page.Params.page_options.video_preload | default "metadata" }}"
       style="width:100%"
       poster="{{ $dir }}{{ $id }}.jpg"
       >

@@ -37,6 +37,7 @@
 @import "_partial/card";
 @import "_partial/call-out";
 @import "_partial/details";
+@import "_partial/legacy-heading-ids"; // LEGACY-HEADING-IDS (WWW-3950)
 @import "_partial/masonry";
 @import "_partial/mask";
 @import "_partial/comparison_table";
@@ -93,11 +94,14 @@
 @import "_site/shortcodes-after-os-content";
 @import "_shortcodes/_video-jump";
 @import "_shortcodes/_vimeo";
+@import "_shortcodes/_video-showcase";
 @import "_shortcodes/_image-fade";
 // {{< sidebar >}}: after modern-style, whose h2/li sizes it overrides.
 @import "_shortcodes/_sidebar";
 // After modern-style, so line highlights draw on top of its code panels.
 @import "_partial/code-lines";
+// wiki-migrated / wiki-image / wiki-color: pages migrated from wiki.mcneel.com
+@import "_shortcodes/_wiki";
 
 /* Static (collapsed-by-default) navbar for sites with navBarShouldResize = false.
    Must come before the site override so sites can still re-tune it. */

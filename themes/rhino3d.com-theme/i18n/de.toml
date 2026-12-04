@@ -340,3 +340,12 @@ other = "Anmelden"
 other = "Schließen"
 [what-youll-learn]
 other = "Was Sie lernen werden"
+
+[code-copy]
+other = "Code In Zwischenablage kopieren"
+
+[code-expand]
+other = "Code im Vollbildmodus anzeigen"
+
+[code-close]
+other = "Vollbildmodus schließen"

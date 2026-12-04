@@ -340,3 +340,12 @@ other = "로그인"
 other = "닫기"
 [what-youll-learn]
 other = "학습 내용"
+
+[code-copy]
+other = "코드를 클립보드에 복사"
+
+[code-expand]
+other = "전체 화면에 코드 표시"
+
+[code-close]
+other = "전체 화면 닫기"

@@ -1,0 +1,15 @@
+{{- /*
+  wiki-color.html — colored text from the DokuWiki color plugin (<color fg/bg>text</color>)
+  on pages migrated from the McNeel wiki. Use the % notation so the inner markdown is
+  rendered in place (it works inline, in lists and in table cells):
+
+    {{% wiki-color fg="red" %}}**Warning**{{% /wiki-color %}}
+
+  Params: fg  optional — CSS color for the text
+          bg  optional — CSS color for the background
+  Values were validated by the converter like the wiki plugin did (name, #hex, rgb(), hsl()).
+*/ -}}
+{{- $style := "" -}}
+{{- with .Get "fg" -}}{{- $style = printf "color:%s;" . -}}{{- end -}}
+{{- with .Get "bg" -}}{{- $style = printf "%sbackground-color:%s;" $style . -}}{{- end -}}
+<span class="wiki-color" style="{{ $style | safeCSS }}">{{ .Inner }}</span>

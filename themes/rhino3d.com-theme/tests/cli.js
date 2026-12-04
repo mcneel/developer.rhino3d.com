@@ -10,6 +10,7 @@ const { build, siteLanguages } = require('./lib/build');
 const { analyze } = require('./lib/analyze');
 const { checkOpenRhino } = require('./lib/openrhino');
 const { checkCommandSpacing } = require('./lib/commandspacing');
+const { checkHeadingIds } = require('./lib/headingids');
 const { serve } = require('./lib/serve');
 const { compareBuilds, compareOutputs, visualFindings, smokeFindings } = require('./lib/compare');
 const report = require('./lib/report');
@@ -18,6 +19,7 @@ const HELP = `
 Usage: run.sh compare [options]        (Windows: run.ps1 compare [options])
        run.sh open-rhino [--languages <list>]
        run.sh command-spacing [--languages <list>]
+       run.sh heading-ids [--languages <list>]
 
 Builds the site at a "before" commit and your working copy ("after"), then compares them.
 
@@ -38,6 +40,9 @@ open-rhino builds your working copy and makes sure that each "Open in Rhino" lin
 
 command-spacing builds your working copy and makes sure that no rhino-command link
 has a space before the punctuation that follows it. Default: all languages.
+
+heading-ids builds your working copy and makes sure that each heading ID is made
+from the visible heading text, so that links to a section reach it. Default: all languages.
 `;
 
 const VIEWPORT_HEIGHT = { 375: 812, 390: 844, 768: 1024, 1024: 768, 1280: 800, 1440: 900, 1920: 1080 };
@@ -266,6 +271,31 @@ async function commandSpacing(opts) {
   return 1;
 }
 
+async function headingIds(opts) {
+  const siteRoot = path.resolve(__dirname, '..', '..', '..');
+  const { outDir } = await buildWorkingCopy('heading-ids', opts);
+  step('Checking heading IDs');
+  const { headings, errors, warnings, translations } = checkHeadingIds(outDir, siteRoot);
+  const list = (hits, label) => {
+    for (const h of hits.slice(0, 30)) console.log(`  ${label} #${h.id}  "${h.text}"  (on ${h.page}${h.why ? `: ${h.why}` : ''})`);
+    if (hits.length > 30) console.log(`  ... and ${hits.length - 30} more`);
+  };
+  if (warnings.length) {
+    list(warnings, color.yellow('WARNING'));
+    console.log(color.yellow(`  ${warnings.length} warnings: duplicate IDs on one page, or a heading line with only a shortcode in it. Fix them in the Markdown file.`));
+  }
+  if (translations.pages) {
+    console.log(`  info: ${translations.missing.length} of ${translations.headings} headings on ${translations.pages} translated pages have an ID that the English page does not have`);
+  }
+  if (!errors.length) {
+    console.log(color.green(`  ok: all ${headings} heading IDs are correct`));
+    return 0;
+  }
+  list(errors, color.red('BAD ID'));
+  console.log(color.red(`\n${errors.length} of ${headings} headings have a bad ID. See layouts/_default/_markup/render-heading.html.`));
+  return 1;
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   if (!argv.length || ['-h', '--help', 'help'].includes(argv[0])) {
@@ -276,6 +306,7 @@ async function main() {
   if (opts.cmd === 'compare') return compare(opts);
   if (opts.cmd === 'open-rhino') return openRhino(opts);
   if (opts.cmd === 'command-spacing') return commandSpacing(opts);
+  if (opts.cmd === 'heading-ids') return headingIds(opts);
   throw new Error(`Unknown command: ${opts.cmd}`);
 }
 

@@ -1,0 +1,42 @@
+{{- /*
+  video-showcase — a page of videos laid out like a Vimeo showcase: one player
+  with the playing video's title, above a grid of video cards. Picking a card
+  plays it in the player (script/video-showcase.js) and puts ?v=<Vimeo ID> in
+  the address, so a link can open the showcase on a given video.
+
+  No params. Wraps {{< video-showcase-item id="VIMEO_ID" title="..." >}}, one per
+  video, in the order shown; the first plays when the page opens. Each video
+  plays from S3 when listed in data/s3_videos.json (like {{< vimeo >}}), else
+  in Vimeo's player. Pages under content/<lang>/videos/ are generated from the
+  Vimeo showcases by script/utils/vimeo-showcases.py.
+
+  Each item records itself on .Scratch "items" while .Inner renders, before
+  this template runs (the tabs/tab pattern).
+*/ -}}
+{{- $items := .Scratch.Get "items" | default slice -}}
+{{- if not $items }}{{ errorf "video-showcase needs at least one video-showcase-item: %s" .Position }}{{ end -}}
+{{- .Page.Store.Set "has_video_showcase" true -}}
+{{- $first := index $items 0 -}}
+{{- /* The S3 player is rendered for the first S3 video so the script can reuse
+       it; it starts hidden when the first video is still on Vimeo. */ -}}
+{{- $firstS3 := false -}}
+{{- range $items }}{{ if and (not $firstS3) .s3 }}{{ $firstS3 = . }}{{ end }}{{ end -}}
+{{- $lang := partial "s3-video-track-name.html" .Page.Language.Lang -}}
+<div class="video-showcase" data-vimeo-texttrack="{{ $lang }}">
+  <div class="video-showcase-stage">
+    {{- with $firstS3 }}
+    <div class="video-showcase-s3"{{ if not $first.s3 }} hidden{{ end }}>
+      {{ partial "s3-video.html" (dict "Page" $.Page "id" .s3.folder "texttrack" .s3.texttrack) }}
+    </div>
+    {{- end }}
+    <div class="video-showcase-vimeo"{{ if $first.s3 }} hidden{{ end }}>
+      {{- if not $first.s3 }}
+      <iframe title="video" src="https://player.vimeo.com/video/{{ $first.id }}?texttrack={{ $lang }}&title=0&byline=0&portrait=0" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      {{- end }}
+    </div>
+  </div>
+  <h3 class="video-showcase-title">{{ $first.title }}</h3>
+  <div class="discover-grid video-showcase-grid">
+    {{- .Inner }}
+  </div>
+</div>

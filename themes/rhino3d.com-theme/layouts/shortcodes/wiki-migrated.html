@@ -1,0 +1,14 @@
+{{- /*
+  wiki-migrated.html — notice shown at the top of every page migrated 1:1 from the
+  old McNeel wiki (wiki.mcneel.com) by script/wiki_migration/migrate.py.
+
+    {{< wiki-migrated >}}
+
+  No params. Text comes from i18n ("wiki_migrated_title", "wiki_migrated_note").
+  Looks like a call-out of type "info", but is not collapsible.
+  Styles: _shortcodes/_wiki.scss.
+*/ -}}
+<div class="call-out info open wiki-migrated">
+<div class="call-out-title"><i class="icon fas fa-info-circle fa-fw"></i>{{ i18n "wiki_migrated_title" }}</div>
+<div class="call-out-content">{{ i18n "wiki_migrated_note" | markdownify }}</div>
+</div>

@@ -16,10 +16,20 @@
     video.load();
   }
 
+  // Also binds tracks added later (video-showcase.js adds one when it switches
+  // to a video with captions).
   function showCaptions(player, video) {
-    var track = video.textTracks[0];
     var caption = player.querySelector(".rma-caption");
-    if (!track || !caption) return;
+    if (!caption) return;
+    if (video.textTracks[0]) bindTrack(video.textTracks[0], caption);
+    video.textTracks.addEventListener("addtrack", function (e) {
+      bindTrack(e.track, caption);
+    });
+  }
+
+  function bindTrack(track, caption) {
+    if (track._rmaBound) return;
+    track._rmaBound = true;
     track.mode = "hidden"; // cues are drawn in the overlay, not by the browser
     track.addEventListener("cuechange", function () {
       var cues = track.activeCues;

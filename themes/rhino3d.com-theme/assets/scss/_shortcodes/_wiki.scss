@@ -1,0 +1,55 @@
+// Pages migrated from the McNeel wiki (script/wiki_migration):
+// wiki-migrated, wiki-image and wiki-color shortcodes, and the HTML tables the
+// converter writes for DokuWiki tables with colspan/rowspan or per-cell layout.
+
+.wiki-migrated {
+  .call-out-title {
+    padding-left: 1.8rem;
+  }
+
+  .call-out-content p:last-child {
+    margin-bottom: 0;
+  }
+}
+
+img.wiki-image {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+
+  &.wiki-image-left {
+    float: left;
+    margin: 0 1rem .5rem 0;
+  }
+
+  &.wiki-image-right {
+    float: right;
+    margin: 0 0 .5rem 1rem;
+  }
+
+  &.wiki-image-center {
+    display: block;
+    margin: .5rem auto;
+  }
+
+  // In auto-width table cells max-width:100% shrinks images to nothing;
+  // keep the size the wiki gave them, as DokuWiki did.
+  td &,
+  th & {
+    max-width: none;
+  }
+}
+
+table.wiki-table {
+  .wiki-align-left {
+    text-align: left;
+  }
+
+  .wiki-align-center {
+    text-align: center;
+  }
+
+  .wiki-align-right {
+    text-align: right;
+  }
+}

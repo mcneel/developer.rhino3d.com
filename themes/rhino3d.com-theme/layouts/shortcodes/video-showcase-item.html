@@ -1,0 +1,40 @@
+{{- /*
+  video-showcase-item — one video in a {{< video-showcase >}}: a card in its
+  grid. Named params: id (Vimeo video ID, required) and title (required; shown
+  on the card and above the player when it plays).
+
+  Records the video on .Parent.Scratch "items" for the showcase's player and
+  emits its own card. A video listed in data/s3_videos.json plays from S3 and
+  shows its S3 poster; one still on Vimeo plays in Vimeo's player. Without
+  JavaScript the card links to the /video player (S3) or to vimeo.com.
+*/ -}}
+{{- $id := .Get "id" | default "" | string -}}
+{{- $title := .Get "title" | default "" -}}
+{{- if not $id }}{{ errorf "video-showcase-item needs id: %s" .Position }}{{ end -}}
+{{- if not $title }}{{ errorf "video-showcase-item needs title: %s" .Position }}{{ end -}}
+{{- $s3 := partial "s3-video-for-vimeo.html" (dict "id" $id "Page" .Page) -}}
+{{- $item := dict "id" $id "title" $title "s3" $s3 -}}
+{{- $items := .Parent.Scratch.Get "items" | default slice -}}
+{{- .Parent.Scratch.Set "items" ($items | append $item) -}}
+{{- $poster := "" -}}
+{{- $href := printf "https://vimeo.com/%s" $id -}}
+{{- $track := "" -}}
+{{- with $s3 -}}
+  {{- $dir := partial "s3-video-dir.html" .folder -}}
+  {{- $poster = printf "%s%s.jpg" $dir .folder -}}
+  {{- $href = printf "%s?video_id=%s" ("/video/" | relLangURL) .folder -}}
+  {{- with .texttrack }}{{ $track = printf "%s%s.vtt" $dir . }}{{ end -}}
+{{- end -}}
+<a class="discover-item card video-showcase-item" href="{{ $href }}" data-id="{{ $id }}" data-title="{{ $title }}"
+  {{- with $s3 }} data-src="{{ .src }}" data-poster="{{ $poster }}" data-track="{{ $track }}"{{ else }} data-vimeo="{{ $id }}"{{ end }}>
+  <div class="discover-thumbnail video-showcase-thumb">
+    {{- with $poster }}
+    <img src="{{ . }}" alt="" class="discover-img no-popup" loading="lazy">
+    {{- else }}
+    <i class="fas fa-play-circle" aria-hidden="true"></i>
+    {{- end }}
+  </div>
+  <div class="discover-info">
+    <span class="discover-info-title">{{ $title }}</span>
+  </div>
+</a>

@@ -321,3 +321,12 @@ other = "全部"
 other = "过滤..."
 [what-youll-learn]
 other = "学习内容"
+
+[code-copy]
+other = "复制代码至剪贴板"
+
+[code-expand]
+other = "全屏显示代码"
+
+[code-close]
+other = "关闭全屏"

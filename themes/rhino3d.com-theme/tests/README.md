@@ -81,6 +81,21 @@ On Windows: `powershell -ExecutionPolicy Bypass -File themes\rhino3d.com-theme\t
 
 This builds your working copy in all languages and makes sure that no `rhino-command` link has a space before the punctuation that follows it (for example, "**ScaleEach** ." instead of "**ScaleEach**."). Use `--languages es,de` to build fewer languages. The command exits with 0 if there is no space and 1 if there is. See WWW-3941.
 
+## Check the heading IDs
+
+```sh
+bash themes/rhino3d.com-theme/tests/run.sh heading-ids
+```
+
+On Windows: `powershell -ExecutionPolicy Bypass -File themes\rhino3d.com-theme\tests\run.ps1 heading-ids`
+
+This builds your working copy in all languages and examines each heading that `render-heading.html` makes. Each heading must have an ID, and its anchor link must go to that ID. On English pages, the ID must come from the visible heading text only (for example, `#bongo`, not `#bongodownloadbongo20release`). Use `--languages en` for a fast run. The command exits with 0 if all IDs are correct and 1 if one or more IDs are bad. See WWW-3950.
+
+The command also shows these items, which do not cause a failure:
+
+- **WARNING**: two headings on one page have the same ID, or a heading line has only a shortcode in it.
+- **info**: the number of headings on translated pages whose ID is not on the English page. A translated page uses the English IDs, so this number is usually small. Pages where the translator added or removed headings increase it.
+
 ## Read the report
 
 The report is in `<site>/.site-tests/report/summary.html`. Git ignores this folder.

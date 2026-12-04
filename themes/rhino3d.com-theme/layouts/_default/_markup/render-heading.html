@@ -1,37 +1,63 @@
-{{/* overriding headingIDs to be English www-1221 */}}
+{{/* Heading IDs come from the visible text (WWW-3950); a translated page uses the English page's IDs (WWW-1221). */}}
 {{/* Sites without a /N/new/ page set params.newBadgeLink for the %% badge link */}}
-{{ $enHeadings := slice }}
-{{ $translations := dict }}
-{{ $enOccurances := dict }}
 {{ $headingText := index (split .Text "%%") 0}}
 {{ $badge := index (split .Text "%%") 1}}
-{{ $find := `#+ ([^{\n]+)[ \n]`}}
-{{ $clean := `^[\s#]+|\s+$`}}
 
-{{/* Fetching english version of the page and making a list of English headings */}}
-{{ with $enPage := $.Page.Sites.Default.GetPage ($.Page.File.Path)}}
-    {{/*  {{$enPage.Language}}  */}}
-    {{ range (findRE $find $enPage.RawContent)}}
-        {{ $enHeading := anchorize (replaceRE $clean "" . )}}
-        {{ $enOccurance := (cond (isset $enOccurances $enHeading) (index $enOccurances $enHeading) 0) }}
-        {{ $enOccurances = merge $enOccurances (dict $enHeading (add $enOccurance 1)) }}
-        {{ $suffix := (cond (gt (index $enOccurances $enHeading) 1) (add "-" (string (sub (index $enOccurances $enHeading) 1))) "") }}
-        {{ $enHeading = add $enHeading $suffix}}
-        {{ $enHeadings = $enHeadings | append $enHeading }}
-    {{end}}
+{{/* Hugo 0.139 puts link and picture URLs into .Anchor for headings rendered by RenderString (cards); use the plain text then.
+     Keep .Anchor when it is the plain text (with Hugo's "-1" for a repeat) or a {#custom} ID. */}}
+{{ $id := .Anchor }}
+{{ $plain := anchorize .PlainText }}
+{{ $placeholder := `-?hahahugoshortcode\d+s\d+hbhb-?` }}
+{{ $custom := findRE (printf `\{[^{}\n]*#%s[\s}]` .Anchor) .Page.RawContent 1 }}
+{{ if findRE $placeholder $plain 1 }}
+    {{/* A shortcode in the heading line is not rendered yet; find the heading's rendered text in the page source. Text that is only a shortcode keeps .Anchor. */}}
+    {{ if replaceRE $placeholder "" $plain }}
+        {{ $pattern := printf `^%s$` (replaceRE $placeholder `(?:-?.*?-?)` $plain) }}
+        {{ range (partialCached "heading-ids.html" (dict "page" .Page "renderer" .Page) .Page.RelPermalink .Page.RelPermalink).ids }}
+            {{ if findRE $pattern . 1 }}{{ $id = . }}{{ break }}{{ end }}
+        {{ end }}
+    {{ end }}
+{{ else if and $plain (not $custom) (not (findRE (printf `^%s(-\d+)?$` $plain) .Anchor)) }}
+    {{ $id = $plain }}
+    {{/* Same heading in the page source: its ID keeps Hugo's "-1" for a repeated title. */}}
+    {{ $h := partialCached "heading-ids.html" (dict "page" .Page "renderer" .Page) .Page.RelPermalink .Page.RelPermalink }}
+    {{ range $i, $raw := $h.raw }}
+        {{ if eq $raw $.Anchor }}
+            {{ with index $h.ids $i }}{{ if findRE (printf `^%s(-\d+)?$` $plain) . 1 }}{{ $id = . }}{{ end }}{{ end }}
+            {{ break }}
+        {{ end }}
+    {{ end }}
 {{ end }}
 
-{{/* Iterating through current page headings and matching up with English translations from step above */}}
-{{ $foreignOccurances := dict }}
-{{ range $index,$element := (findRE $find .Page.RawContent)}}
-    {{ $foreignHeading := anchorize (replaceRE $clean "" $element )}}
-    {{ $foreignOccurance := (cond (isset $foreignOccurances $foreignHeading) (index $foreignOccurances $foreignHeading) 0) }}
-    {{ $foreignOccurances = merge $foreignOccurances (dict $foreignHeading (add $foreignOccurance 1)) }}
-    {{ $suffix := (cond (gt (index $foreignOccurances $foreignHeading) 1) (add "-" (string (sub (index $foreignOccurances $foreignHeading) 1))) "") }}
-    {{ $foreignHeading = add $foreignHeading $suffix}}
-    {{ $translations = merge $translations (dict $foreignHeading  (index $enHeadings $index)) }}
-{{end}}
+{{/* A heading with no text (only a picture) gets no .Anchor from newer Hugo; use goldmark's name for it. */}}
+{{ $id = $id | default "heading" }}
 
-{{/* overriding id and href of heading */}}
-{{ $generatedAnchor := index $translations $.Anchor }}
-<h{{ $.Level }} id="{{$generatedAnchor}}">{{ $headingText | safeHTML }}<a aria-label="{{ $headingText | safeHTML }}" href="#{{$generatedAnchor}}"></a>{{ if $badge }}<div class="new-callout new-callout-inline"><a href="{{ $.Page.Site.Params.newBadgeLink | default (printf "/%v/new/" $.Page.Site.Params.latestRhinoVersion) }}">{{ $badge | safeHTML }}</a></div>{{ end }}</h{{ $.Level }}>
+{{/* Translated page: take the English ID of the heading at the same position. */}}
+{{ with .Page.File }}
+    {{ with $enPage := $.Page.Sites.Default.GetPage .Path }}
+        {{ if ne $enPage.Language.Lang $.Page.Language.Lang }}
+            {{ $mine := (partialCached "heading-ids.html" (dict "page" $.Page "renderer" $.Page) $.Page.RelPermalink $.Page.RelPermalink).ids }}
+            {{ $en := (partialCached "heading-ids.html" (dict "page" $enPage "renderer" $.Page) $enPage.RelPermalink $.Page.RelPermalink).ids }}
+            {{ range $i, $mineId := $mine }}
+                {{ if eq $mineId $id }}
+                    {{ with index $en $i }}{{ $id = . }}{{ end }}
+                    {{ break }}
+                {{ end }}
+            {{ end }}
+        {{ end }}
+    {{ end }}
+{{ end }}
+
+{{/* LEGACY-HEADING-IDS start: keep the old ID as a hidden second anchor, for old links. See partials/legacy-heading-ids.html.
+     To remove: delete this block and {{ $legacyHeadingId | safeHTML }} in the <h> line. */}}
+{{ $legacyHeadingId := "" }}
+{{ with index (partialCached "legacy-heading-ids.html" .Page .Page.RelPermalink) .Anchor }}
+    {{ $h := partialCached "heading-ids.html" (dict "page" $.Page "renderer" $.Page) $.Page.RelPermalink $.Page.RelPermalink }}
+    {{/* An ID can be on a page only one time. */}}
+    {{ if and (ne . $id) (not (in $h.ids .)) }}
+        {{ $legacyHeadingId = printf `<span class="legacy-heading-id" id="%s"></span>` . }}
+    {{ end }}
+{{ end }}
+{{/* LEGACY-HEADING-IDS end */}}
+
+<h{{ $.Level }} id="{{ $id }}">{{ $legacyHeadingId | safeHTML }}{{ $headingText | safeHTML }}<a aria-label="{{ $headingText | safeHTML }}" href="#{{ $id }}"></a>{{ if $badge }}<div class="new-callout new-callout-inline"><a href="{{ $.Page.Site.Params.newBadgeLink | default (printf "/%v/new/" $.Page.Site.Params.latestRhinoVersion) }}">{{ $badge | safeHTML }}</a></div>{{ end }}</h{{ $.Level }}>

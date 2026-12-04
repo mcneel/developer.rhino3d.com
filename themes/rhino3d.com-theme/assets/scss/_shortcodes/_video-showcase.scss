@@ -1,0 +1,96 @@
+// {{< video-showcase >}}: one player above a grid of video cards, like a Vimeo
+// showcase. The cards reuse the site's .discover-grid / .discover-item styles;
+// this file only sets three columns, 16:9 thumbnails, two-line titles and the
+// marker on the playing video.
+.video-showcase {
+  margin-bottom: 2rem;
+
+  .video-showcase-stage {
+    scroll-margin-top: 80px; // clear the fixed header when a card scrolls up to it
+  }
+
+  // The shared s3-video player: drop the page-wide frame on content videos
+  // (as for .vimeo-embed-s3) so it sits flush in the stage.
+  .video-showcase-s3 video {
+    display: block;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .video-showcase-vimeo {
+    position: relative;
+    padding-top: 56.25%;
+
+    iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .video-showcase-title {
+    margin: 0.75rem 0 1.5rem;
+  }
+
+  .video-showcase-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-gap: 24px 20px;
+
+    @media only screen and (max-width: 900px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media only screen and (max-width: 520px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .video-showcase-item {
+    min-height: 0;
+    text-decoration: none;
+    border: 2px solid transparent;
+    transition: box-shadow 0.2s ease-in-out;
+
+    &:hover {
+      box-shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    &.video-showcase-current {
+      border-color: #111;
+    }
+  }
+
+  .video-showcase-thumb {
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #2a2a2a;
+
+    .discover-img {
+      width: 100%;
+      height: 100%;
+    }
+
+    .fa-play-circle {
+      font-size: 3rem;
+      color: #777;
+    }
+  }
+
+  .video-showcase-item .discover-info-title {
+    max-width: none;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    padding: 4px 0;
+  }
+}

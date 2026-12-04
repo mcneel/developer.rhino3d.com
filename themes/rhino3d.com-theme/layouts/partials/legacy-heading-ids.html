@@ -1,0 +1,38 @@
+{{- /*
+  LEGACY-HEADING-IDS (WWW-3950) — the heading IDs that render-heading.html made before WWW-3950,
+  so that old links in emails and on other sites still go to their heading.
+
+    {{ index (partialCached "legacy-heading-ids.html" .Page .Page.RelPermalink) .Anchor }}
+
+  Context: the page. Returns a dict: Hugo's .Anchor of a heading → its old ID.
+  The old IDs are only correct with Hugo 0.139, which made them.
+
+  To remove all legacy IDs: grep -rn LEGACY-HEADING-IDS, and delete each marked part
+  (this file, a block and one variable in render-heading.html, and a SCSS file with its import).
+*/ -}}
+{{- /* The old render-heading.html, without changes: translated headings map to the English heading at the same position. */ -}}
+{{- $translations := dict -}}
+{{- with .File -}}
+  {{- $find := `#+ ([^{\n]+)[ \n]` -}}
+  {{- $clean := `^[\s#]+|\s+$` -}}
+  {{- $enHeadings := slice -}}
+  {{- $enOccurances := dict -}}
+  {{- with $enPage := $.Sites.Default.GetPage .Path -}}
+    {{- range findRE $find $enPage.RawContent -}}
+      {{- $enHeading := anchorize (replaceRE $clean "" .) -}}
+      {{- $enOccurances = merge $enOccurances (dict $enHeading (add (index $enOccurances $enHeading | default 0) 1)) -}}
+      {{- $n := index $enOccurances $enHeading -}}
+      {{- if gt $n 1 }}{{ $enHeading = printf "%s-%d" $enHeading (sub $n 1) }}{{ end -}}
+      {{- $enHeadings = $enHeadings | append $enHeading -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $foreignOccurances := dict -}}
+  {{- range $i, $element := findRE $find $.RawContent -}}
+    {{- $foreignHeading := anchorize (replaceRE $clean "" $element) -}}
+    {{- $foreignOccurances = merge $foreignOccurances (dict $foreignHeading (add (index $foreignOccurances $foreignHeading | default 0) 1)) -}}
+    {{- $n := index $foreignOccurances $foreignHeading -}}
+    {{- if gt $n 1 }}{{ $foreignHeading = printf "%s-%d" $foreignHeading (sub $n 1) }}{{ end -}}
+    {{- $translations = merge $translations (dict $foreignHeading (index $enHeadings $i)) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $translations -}}

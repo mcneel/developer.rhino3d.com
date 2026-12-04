@@ -340,3 +340,12 @@ other = "Se connecter"
 other = "Fermer"
 [what-youll-learn]
 other = "Ce que vous apprendrez"
+
+[code-copy]
+other = "Copier le code dans le presse-papiers"
+
+[code-expand]
+other = "Afficher le code en plein écran"
+
+[code-close]
+other = "Fermer l’affichage en plein écran"

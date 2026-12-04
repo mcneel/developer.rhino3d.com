@@ -1,0 +1,23 @@
+{{- /*
+  wiki-image.html — an image on a page migrated from the McNeel wiki, with the
+  sizing, alignment and link that DokuWiki allowed ({{ns:img.png?300|alt}}).
+
+    {{< wiki-image src="/wiki-media/rhino/pic.png" alt="Caption" width="300" align="right" link="/wiki-media/rhino/pic.png" >}}
+
+  Params: src     required — image URL
+          alt     optional — caption / alt text (also the title tooltip, as on the wiki)
+          width   optional — pixels
+          height  optional — pixels
+          align   optional — left | right | center (DokuWiki medialeft/mediaright/mediacenter)
+          link    optional — URL the image links to (the wiki linked images to the full file)
+
+  Stays on one line so it works inline, in table cells and inside links.
+  Styles: _shortcodes/_wiki.scss.
+*/ -}}
+{{- $src := .Get "src" -}}
+{{- if not $src -}}{{- errorf "wiki-image: missing src in %s" .Position -}}{{- end -}}
+{{- $class := "wiki-image" -}}
+{{- with .Get "align" -}}{{- $class = printf "%s wiki-image-%s" $class . -}}{{- end -}}
+{{- with .Get "link" -}}<a class="wiki-image-link" href="{{ . }}">{{- end -}}
+<img src="{{ $src }}" alt="{{ .Get "alt" }}"{{ with .Get "alt" }} title="{{ . }}"{{ end }}{{ with .Get "width" }} width="{{ . }}"{{ end }}{{ with .Get "height" }} height="{{ . }}"{{ end }} class="{{ $class }}" loading="lazy">
+{{- with .Get "link" -}}</a>{{- end -}}
