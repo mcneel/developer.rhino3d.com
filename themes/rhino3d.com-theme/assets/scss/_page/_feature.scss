@@ -230,7 +230,7 @@ $feature-font-body:    'Roboto', system-ui, -apple-system, 'Segoe UI', Helvetica
   }
 
   // ---- Vimeo embeds ----
-  .vimeo-embed {
+  .video-embed {
     position: relative;
     margin: 32px 0;
     border-radius: $feature-radius;
@@ -240,35 +240,6 @@ $feature-font-body:    'Roboto', system-ui, -apple-system, 'Segoe UI', Helvetica
 
     iframe {
       border-radius: $feature-radius;
-    }
-
-    // 1px inset overlay in section bg color — covers subpixel bleed at rounded corners
-    // and Windows display-scaling black border artifacts
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: $feature-radius;
-      box-shadow: inset 0 0 0 1px var(--video-frame, #ffffff);
-      pointer-events: none;
-      z-index: 1;
-    }
-  }
-
-  // ---- Local video embeds ----
-  .local-video-embed {
-    position: relative;
-    margin: 32px 0;
-    border-radius: $feature-radius;
-    overflow: hidden;
-    box-shadow: $feature-box-shadow;
-    transform: translateZ(0);
-    background: white;
-
-    video {
-      display: block;
-      width: 100%;
-      height: auto;
     }
 
     // 1px inset overlay in section bg color — covers subpixel bleed at rounded corners

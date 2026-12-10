@@ -1,32 +1,42 @@
 {{- /*
   video-showcase-item — one video in a {{< video-showcase >}}: a card in its
-  grid. Named params: id (Vimeo video ID, required) and title (required; shown
-  on the card and above the player when it plays).
+  grid. Named params: id (video library ID, required), title (required; shown
+  on the card and above the player when it plays) and thumbnail (optional
+  image URL for the card of a video McNeel doesn't host; a library video uses
+  its poster). vimeo="true" marks a video that has no copy in the library: it
+  plays in Vimeo's player (the id is its Vimeo ID).
 
   Records the video on .Parent.Scratch "items" for the showcase's player and
-  emits its own card. A video listed in data/s3_videos.json plays from S3 and
-  shows its S3 poster; one still on Vimeo plays in Vimeo's player. Without
-  JavaScript the card links to the /video player (S3) or to vimeo.com.
+  emits its own card. A library video plays in the site's player (captions in
+  the page's language, else English) and shows its poster. Without JavaScript
+  the card links to the /video player, or to vimeo.com for a Vimeo video.
 */ -}}
 {{- $id := .Get "id" | default "" | string -}}
 {{- $title := .Get "title" | default "" -}}
 {{- if not $id }}{{ errorf "video-showcase-item needs id: %s" .Position }}{{ end -}}
 {{- if not $title }}{{ errorf "video-showcase-item needs title: %s" .Position }}{{ end -}}
-{{- $s3 := partial "s3-video-for-vimeo.html" (dict "id" $id "Page" .Page) -}}
+{{- $vimeo := partial "video-flag.html" (.Get "vimeo" | default "") -}}
+{{- $s3 := false -}}
+{{- if not $vimeo -}}
+  {{- $lang := partial "s3-video-track-name.html" .Page.Language.Lang -}}
+  {{- $s3 = dict "folder" $id "src" (printf "%s%s-1080p.mp4" (partial "s3-video-dir.html" $id) $id) "texttrack" $lang -}}
+{{- end -}}
 {{- $item := dict "id" $id "title" $title "s3" $s3 -}}
 {{- $items := .Parent.Scratch.Get "items" | default slice -}}
 {{- .Parent.Scratch.Set "items" ($items | append $item) -}}
-{{- $poster := "" -}}
+{{- $poster := .Get "thumbnail" | default "" -}}
 {{- $href := printf "https://vimeo.com/%s" $id -}}
 {{- $track := "" -}}
+{{- $fallback := "" -}}
 {{- with $s3 -}}
   {{- $dir := partial "s3-video-dir.html" .folder -}}
   {{- $poster = printf "%s%s.jpg" $dir .folder -}}
-  {{- $href = printf "%s?video_id=%s" ("/video/" | relLangURL) .folder -}}
-  {{- with .texttrack }}{{ $track = printf "%s%s.vtt" $dir . }}{{ end -}}
+  {{- $href = printf "%s%s/" ("/video/" | relLangURL) .folder -}}
+  {{- $track = printf "%s%s.vtt" $dir .texttrack -}}
+  {{- if ne .texttrack "en" }}{{ $fallback = printf "%sen.vtt" $dir }}{{ end -}}
 {{- end -}}
 <a class="discover-item card video-showcase-item" href="{{ $href }}" data-id="{{ $id }}" data-title="{{ $title }}"
-  {{- with $s3 }} data-src="{{ .src }}" data-poster="{{ $poster }}" data-track="{{ $track }}"{{ else }} data-vimeo="{{ $id }}"{{ end }}>
+  {{- with $s3 }} data-src="{{ .src }}" data-poster="{{ $poster }}" data-track="{{ $track }}" data-track-fallback="{{ $fallback }}"{{ else }} data-vimeo="{{ $id }}"{{ end }}>
   <div class="discover-thumbnail video-showcase-thumb">
     {{- with $poster }}
     <img src="{{ . }}" alt="" class="discover-img no-popup" loading="lazy">

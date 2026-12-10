@@ -349,3 +349,6 @@ other = "Afficher le code en plein écran"
 
 [code-close]
 other = "Fermer l’affichage en plein écran"
+
+[redirect-moved]
+other = "Cette page a été déplacée vers"

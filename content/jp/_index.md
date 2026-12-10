@@ -20,7 +20,7 @@ list_group = "uncategorized"
 [Moving to .NET 7ガイド](/guides/rhinocommon/moving-to-dotnet-7/) をご覧ください。
 {{< /call-out >}}
 
-{{< vimeo 188730450 >}}
+{{< video id="188730450" >}}
 
 <br>
 

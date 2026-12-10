@@ -6,6 +6,9 @@
           name  — optional slug for the tab/panel ids and deep links
                   (default: urlized label, e.g. "Students or faculty" ->
                   students-or-faculty)
+          anchor — optional tab id, used instead of <id>-<name> for the
+                  button (panel: <anchor>-panel) and the URL hash, e.g. the
+                  old Buy page's #tabs-2. Must be unique on the page.
 
   The body is rendered as markdown, so nested shortcodes must emit HTML that
   survives goldmark: no blank (or whitespace-only) line followed by indented
@@ -18,8 +21,11 @@
 {{- $name := .Get "name" | default (urlize $label) -}}
 {{- $tabs := $parent.Scratch.Get "tabs" | default slice -}}
 {{- $i := len $tabs -}}
-{{- $parent.Scratch.Set "tabs" ($tabs | append (dict "label" $label "name" $name)) -}}
 {{- $id := $parent.Get "id" | default (printf "tabs-%d" $parent.Ordinal) -}}
-<div class="modern-tabs__panel{{ if eq $i 0 }} is-active{{ end }}" role="tabpanel" id="{{ $id }}-{{ $name }}-panel" aria-labelledby="{{ $id }}-{{ $name }}"{{ if ne $i 0 }} hidden{{ end }}>
+{{- $anchor := .Get "anchor" -}}
+{{- if and $anchor (not (findRE `^[A-Za-z][A-Za-z0-9_-]*$` $anchor)) }}{{ errorf "%s: tab: anchor must start with a letter and use only letters, digits, - and _, got %q" .Position $anchor }}{{ end -}}
+{{- $tabId := $anchor | default (printf "%s-%s" $id $name) -}}
+{{- $parent.Scratch.Set "tabs" ($tabs | append (dict "label" $label "id" $tabId)) -}}
+<div class="modern-tabs__panel{{ if eq $i 0 }} is-active{{ end }}" role="tabpanel" id="{{ $tabId }}-panel" aria-labelledby="{{ $tabId }}"{{ if ne $i 0 }} hidden{{ end }}>
 {{ .Inner | .Page.RenderString }}
 </div>

@@ -922,21 +922,23 @@ Row 3: Column 3
 
 {{< /row >}}
 
-### Vimeo and YouTube Videos
+### Videos
 
-#### Vimeo
+#### Video
 
-We have extended [the built-in vimeo shortcode](https://gohugo.io/content-management/shortcodes/#vimeo) to support Autoplay and looping...
+Videos play from the McNeel video library on S3 (`https://www.rhino3d.com/static-media/video/<id>/`). Use the video's ID, which for videos moved from Vimeo is the Vimeo ID. Optional: `autoplay`, `loop`, `muted`, `controls`, `texttrack` (caption language).
 
 For example:
 
 ```
-{{</* vimeo id="447325407" autoplay="1" loop="1" autopause="0" */>}}
+{{</* video id="447325407" autoplay="1" loop="1" */>}}
 ```
 
 produces:
 
-{{< vimeo id="447325407" autoplay="1" loop="1" autopause="0" >}}
+{{< video id="447325407" autoplay="1" loop="1" >}}
+
+The `vimeo` shortcode still embeds a Vimeo player but is deprecated and warns at build time. Use it only for a video that isn't in the library.
 
 #### YouTube
 

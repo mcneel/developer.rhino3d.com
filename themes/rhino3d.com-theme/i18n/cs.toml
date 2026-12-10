@@ -349,3 +349,6 @@ other = "Zobrazit kód na celou obrazovku"
 
 [code-close]
 other = "Zavřít celou obrazovku"
+
+[redirect-moved]
+other = "Tato stránka byla přesunuta na"

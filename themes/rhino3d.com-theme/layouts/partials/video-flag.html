@@ -1,0 +1,3 @@
+{{- /* video-flag.html — a shortcode param as true/false: anything but empty,
+  "0", "false" or "no" is on. Call with the param's value (may be nil). */ -}}
+{{- return (not (in (slice "" "0" "false" "no") (lower (printf "%v" (. | default ""))))) -}}

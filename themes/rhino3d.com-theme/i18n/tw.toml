@@ -340,3 +340,15 @@ other = "登入"
 other = "關閉"
 [what-youll-learn]
 other = "學習內容"
+
+[code-copy]
+other = "複製程式碼到剪貼簿"
+
+[code-expand]
+other = "以全螢幕顯示程式碼"
+
+[code-close]
+other = "關閉全螢幕"
+
+[redirect-moved]
+other = "這個頁面已移至"

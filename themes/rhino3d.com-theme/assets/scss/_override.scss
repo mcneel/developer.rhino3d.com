@@ -241,6 +241,21 @@ td.hljs-ln-line.hljs-ln-code {
   width: auto;
 }
 
+/* Title and description under the player on /video/<id>/, filled in by
+   rhino3d.com-proxy (video_meta.py, WWW-3971). */
+.video-info {
+  margin: 1.25rem 0 2rem;
+  text-align: left;
+}
+.video-info-title {
+  font-size: 1.6rem;
+  margin: 0 0 0.75rem;
+}
+.video-info-description p {
+  margin: 0 0 0.75rem;
+  overflow-wrap: anywhere;
+}
+
 
 /* 
 ####################################################################

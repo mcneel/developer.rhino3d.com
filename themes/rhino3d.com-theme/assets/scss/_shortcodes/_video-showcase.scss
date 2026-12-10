@@ -10,7 +10,7 @@
   }
 
   // The shared s3-video player: drop the page-wide frame on content videos
-  // (as for .vimeo-embed-s3) so it sits flush in the stage.
+  // (as for .video-embed video) so it sits flush in the stage.
   .video-showcase-s3 video {
     display: block;
     margin: 0;

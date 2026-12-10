@@ -43,7 +43,7 @@ Hops functions are stored as separate Grasshopper documents. The Hops component 
 
 ## How to use Hops <img src="/images/hops.svg" alt="Windows" class="guide_icon">
 
-{{< vimeo 713836707 >}}
+{{< video id="713836707" >}}
 
 ### Installing Hops:
 
@@ -177,7 +177,7 @@ This Python module helps you create Python (specifically CPython) functions and 
 
 **Video Tutorial:**
 
-{{< vimeo 524032610 >}}
+{{< video id="524032610" >}}
 
 This module can use its built-in default HTTP server to serve the functions as Grasshopper components, or act as a middleware to a [Flask](https://flask.palletsprojects.com/en/1.1.x/) app. It can also work alongside [Rhino.Inside.CPython](https://discourse.mcneel.com/t/rhino-inside-python/78987) to give full access to the [RhinoCommon API](https://developer.rhino3d.com/api/).
 

@@ -31,6 +31,7 @@
     color: var(--rh-ink-meta, #888);
     cursor: pointer;
     transition: color 140ms ease, border-color 140ms ease;
+    scroll-margin-top: 100px; // a deep link lands below the fixed nav
 
     &:hover { color: var(--rh-ink, #000); }
 

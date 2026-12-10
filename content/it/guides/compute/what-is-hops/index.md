@@ -77,7 +77,7 @@ Hops consente di puntare a un server Rhino.Compute in esecuzione su un altro com
 
 Per creare una funzione che possa essere referenziata da Hops, dobbiamo dividere la nostra definizione in tre sezioni distinte: una per definire i parametri di ingresso, un'altra per specificare gli output e infine una sezione che esegue le *azioni* della funzione. Per iniziare a lavorare con Hops, è possibile seguire il video o i passaggi elencati di seguito.
 
-{{< vimeo 713836707 >}}
+{{< video id="713836707" >}}
 
 <br><br>
 In questo esempio, si vuole creare una semplice funzione che prenda in input il nome di un utente (ad esempio, David) e restituisca un messaggio del tipo *"Ciao David!"*.

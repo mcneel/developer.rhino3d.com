@@ -1,5 +1,5 @@
 // {{< video-showcase >}}: picking a card plays that video in the showcase's
-// player and puts ?v=<Vimeo ID> in the address; opening the page with ?v=
+// player and puts ?v=<video ID> in the address; opening the page with ?v=
 // starts on that video. S3 videos reuse the shared s3-video player (its
 // captions are drawn by s3-video.js); videos still on Vimeo get Vimeo's player.
 (function () {
@@ -30,20 +30,19 @@
       video.pause();
       video.poster = item.getAttribute("data-poster");
       video.querySelector("source").src = item.getAttribute("data-src");
-      var src = item.getAttribute("data-track");
-      var track = video.querySelector("track");
-      if (src) {
-        if (!track) {
-          track = document.createElement("track");
-          track.kind = "metadata";
-          track.srclang = document.documentElement.lang || lang;
-          track.default = true;
-          video.appendChild(track);
-        }
+      // Captions: the page language's file, then English (the second track;
+      // s3-video.js moves on to it when the first file doesn't exist).
+      video.querySelectorAll("track").forEach(function (t) { t.remove(); });
+      ["data-track", "data-track-fallback"].forEach(function (attr, i) {
+        var src = item.getAttribute(attr);
+        if (!src) return;
+        var track = document.createElement("track");
+        track.kind = "metadata";
+        track.srclang = /([a-z]+)\.vtt$/.exec(src)[1];
+        track.default = i === 0;
         track.src = src;
-      } else if (track) {
-        track.remove();
-      }
+        video.appendChild(track);
+      });
       var caption = s3Box.querySelector(".rma-caption");
       if (caption) {
         caption.style.display = "none";

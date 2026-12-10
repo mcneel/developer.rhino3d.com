@@ -13,8 +13,9 @@
   template only draws the tab bar and wraps the already-rendered panels.
 
   Optional id="…" (default tabs-<ordinal>) keeps deep links stable: the tab
-  buttons are #<id>-<name> and the panels #<id>-<name>-panel. Opening a page
-  with such a hash (or a hash pointing at an element inside a panel) selects
+  buttons are #<id>-<name> (or the tab's anchor="…") and the panels
+  #<button id>-panel. Opening a page with such a hash (or a hash pointing at
+  an element inside a panel) selects
   that tab; clicking a tab updates the hash. Optional style="pills" draws the
   tab bar as a row of rounded chips instead of the underline (e.g. the Rhino 9
   landing page's industry picker). Optional height="equal" keeps the control
@@ -34,7 +35,7 @@
 <div class="modern-tabs{{ if eq $style "pills" }} modern-tabs--pills{{ end }}{{ if eq $height "equal" }} modern-tabs--equal{{ end }}" id="{{ $id }}">
   <div class="modern-tabs__list" role="tablist">
     {{- range $i, $t := $tabs }}
-    <button class="modern-tabs__tab{{ if eq $i 0 }} is-active{{ end }}" type="button" role="tab" id="{{ $id }}-{{ $t.name }}" aria-controls="{{ $id }}-{{ $t.name }}-panel" aria-selected="{{ if eq $i 0 }}true{{ else }}false{{ end }}" tabindex="{{ if eq $i 0 }}0{{ else }}-1{{ end }}">{{ $t.label }}</button>
+    <button class="modern-tabs__tab{{ if eq $i 0 }} is-active{{ end }}" type="button" role="tab" id="{{ $t.id }}" aria-controls="{{ $t.id }}-panel" aria-selected="{{ if eq $i 0 }}true{{ else }}false{{ end }}" tabindex="{{ if eq $i 0 }}0{{ else }}-1{{ end }}">{{ $t.label }}</button>
     {{- end }}
   </div>
   {{- .Inner }}

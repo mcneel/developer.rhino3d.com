@@ -3,6 +3,7 @@
 
   Drops, in order:
     - pages whose top-level .Section is in params.llms.excludeSections
+    - redirect stubs (pages with redirect_to; see _default/redirect.html)
     - pages flagged [page_options] block_webcrawlers = true  (honored site-wide, per
       the same signal used in partials/head.html for the robots meta tag)
     - drafts are already excluded from .Site.RegularPages by Hugo
@@ -14,6 +15,7 @@
 {{- $eligible := slice -}}
 {{- range .Site.RegularPages -}}
   {{- if in $exclude .Section -}}{{- continue -}}{{- end -}}
+  {{- if .Params.redirect_to -}}{{- continue -}}{{- end -}}
   {{- with .Params.page_options.block_webcrawlers -}}
     {{- if eq . true -}}{{- continue -}}{{- end -}}
   {{- end -}}

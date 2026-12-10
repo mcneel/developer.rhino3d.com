@@ -1,0 +1,30 @@
+{{- /*
+  Redirect stub for a retired page. Keeps the old URL working by sending
+  visitors (and search engines) to its replacement right away. An instant
+  meta refresh is treated by search engines as a permanent redirect, and it
+  keeps a #fragment in the target, which Hugo aliases cannot.
+
+  Front matter on the old page:
+    layout      = "redirect"
+    redirect_to = "/teach/#academic-resources"   (required; site path or full URL)
+    [sitemap]
+      disable = true
+
+  Pages with redirect_to are also left out of the KB article index and the
+  llms.txt files.
+*/ -}}
+{{- $target := .Params.redirect_to -}}
+{{- if not $target -}}
+  {{- errorf "redirect layout: %q has no redirect_to in its front matter" .File.Path -}}
+{{- end -}}
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Lang }}">
+<head>
+  <meta charset="utf-8">
+  <title>{{ .Title }}</title>
+  <meta http-equiv="refresh" content="0; url={{ $target }}">
+</head>
+<body>
+  <p>{{ i18n "redirect-moved" }} <a href="{{ $target }}">{{ $target }}</a></p>
+</body>
+</html>

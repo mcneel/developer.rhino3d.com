@@ -72,8 +72,7 @@
   .box:not(.gallery .box) img,
   > img,
   .imageFade,
-  .vimeo-embed,
-  .local-video-embed {
+  .video-embed {
     border-radius: 0;
     box-shadow: none;
     margin-top: 16px;
@@ -94,8 +93,7 @@
   > img,
   p img,
   .imageFade,
-  .vimeo-embed,
-  .local-video-embed {
+  .video-embed {
     border-radius: $feature-radius;
     box-shadow: $feature-box-shadow;
   }

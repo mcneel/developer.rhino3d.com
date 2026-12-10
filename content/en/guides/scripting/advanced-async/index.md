@@ -248,7 +248,7 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
 
 Notice that Rhino UI stays active during this background computation:
 
-{{< vimeo id="999893058" autoplay="1" loop="1" autopause="0" >}}
+{{< video id="999893058" autoplay="1" loop="1" >}}
 
 ## Advanced Async
 

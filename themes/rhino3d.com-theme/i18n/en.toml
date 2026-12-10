@@ -349,3 +349,6 @@ other = "Show code in full screen"
 
 [code-close]
 other = "Close full screen"
+
+[redirect-moved]
+other = "This page has moved to"

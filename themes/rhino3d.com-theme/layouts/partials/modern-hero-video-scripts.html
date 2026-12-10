@@ -32,7 +32,7 @@
     // A beforeafter shortcode slider is moved as a whole (its slider initializes on
     // window load, after this move); its own images and its print-only copy
     // never qualify on their own.
-    var candidates = body.querySelectorAll('.vimeo-embed, .twentytwenty-container, video, img');
+    var candidates = body.querySelectorAll('.video-embed, .twentytwenty-container, video, img');
     for (var c = 0; c < candidates.length; c++) {
       var el = candidates[c];
       // Images in a floated side column (div "float_right"/"float_left") or
@@ -41,8 +41,8 @@
       if (el.tagName === 'IMG' &&
           (!isStandaloneImg(el) ||
            el.closest('.twentytwenty-container, .twentytwenty-container-print, .float_right, .float_left, .column'))) continue;
-      // video.html wraps its <video> in .video-container; move the wrapper.
-      firstMedia = el.tagName === 'VIDEO' ? (el.closest('.video-container') || el) : el;
+      // The video shortcode wraps its <video> in .video-embed; move the wrapper.
+      firstMedia = el.tagName === 'VIDEO' ? (el.closest('.video-embed') || el) : el;
       break;
     }
 
@@ -62,7 +62,7 @@
         oldParent = next;
       }
 
-      if (firstMedia.classList.contains('vimeo-embed')) {
+      if (firstMedia.classList.contains('video-embed-vimeo')) {
         var vimeoIframe = firstMedia.querySelector('iframe');
 
         // Switch to background mode: hides player UI, enables autoplay+loop
@@ -197,7 +197,7 @@
   });
 
   // ── 4. Suppress Vimeo unmute button ────────────────────────────────────
-  document.querySelectorAll('.vimeo-embed iframe').forEach(function (iframe) {
+  document.querySelectorAll('.video-embed-vimeo iframe').forEach(function (iframe) {
     if (iframe.src.indexOf('player.vimeo.com') !== -1 && iframe.src.indexOf('unmute_button=') === -1) {
       iframe.src += '&unmute_button=0';
     }
@@ -220,7 +220,7 @@
     var heroSlot = document.querySelector('.modern-hero-video__video');
     if (heroSlot) {
       function sizeHeroVimeo() {
-        var embed = heroSlot.querySelector('.vimeo-embed');
+        var embed = heroSlot.querySelector('.video-embed');
         if (!embed) return;
         var slotW = heroSlot.offsetWidth;
         var slotH = heroSlot.offsetHeight;
@@ -234,6 +234,7 @@
         if (iframe) iframe.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:none;';
       }
       requestAnimationFrame(sizeHeroVimeo);
+      window.addEventListener('load', sizeHeroVimeo);
       window.addEventListener('resize', sizeHeroVimeo);
 
       // Before/after slider: its images are absolutely positioned, so the

@@ -1,7 +1,0 @@
-{{- /*
-  s3-video — a video self-hosted in static-media/video/<id>/ in S3. Named
-  params: id (folder name; omit on /video, which reads ?video_id=), texttrack
-  (caption file name, e.g. "en" for en.vtt) and autoplay. The player itself is
-  partials/s3-video.html, shared with {{< vimeo >}} for videos moved off Vimeo.
-*/ -}}
-{{ partial "s3-video.html" (dict "Page" .Page "id" (.Get "id") "texttrack" (.Get "texttrack") "autoplay" (.Get "autoplay")) }}

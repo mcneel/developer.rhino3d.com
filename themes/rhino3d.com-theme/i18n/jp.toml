@@ -340,3 +340,15 @@ other = "サインイン"
 other = "閉じる"
 [what-youll-learn]
 other = "学習内容"
+
+[code-copy]
+other = "コードをクリップボードにコピー"
+
+[code-expand]
+other = "コードを全画面で表示"
+
+[code-close]
+other = "全画面表示を閉じる"
+
+[redirect-moved]
+other = "このページは次の場所に移動されました: "

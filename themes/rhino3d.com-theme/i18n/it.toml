@@ -340,3 +340,15 @@ other = "Accedi"
 other = "Chiudi"
 [what-youll-learn]
 other = "Cosa imparerai"
+
+[code-copy]
+other = "Copia codice negli appunti"
+
+[code-expand]
+other = "Mostra codice a schermo intero"
+
+[code-close]
+other = "Chiudi schermo intero"
+
+[redirect-moved]
+other = "Questa pagina è stata spostata in"

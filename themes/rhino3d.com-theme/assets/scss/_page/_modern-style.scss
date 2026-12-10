@@ -882,7 +882,7 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
     }
   }
 
-  // Local videos ({{< local-video >}}) — same rounded hairline frame as figures.
+  // Bare `<video>` — same rounded hairline frame as figures.
   // The shortcode sets width/max-width inline; border-box keeps the border tucked
   // inside so it isn't clipped.
   video {
@@ -1194,6 +1194,44 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
 }
 
 // -----------------------------------------------------
+// Print
+// -----------------------------------------------------
+// Single column like the narrow layout above: the sticky TOC would otherwise
+// keep its 224px column and squeeze the content. Images are capped in height
+// and kept whole so a large one doesn't leave a near-empty page behind it.
+@media only print {
+  .modern-progress,
+  .modern-toc,
+  .modern-lightbox { display: none; }
+
+  .modern-guide__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    max-width: none;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .modern-style {
+    padding-top: 0;
+    padding-bottom: 0;
+
+    h2 { margin-top: 32px; break-after: avoid; }
+
+    // Content images only — not the inline command icons in {{< rhino-command >}}.
+    img:not(.unfurl-link img) {
+      display: block;
+      max-height: 9cm;
+      object-fit: contain;
+      object-position: left;
+      break-inside: avoid;
+    }
+
+    .call-out { break-inside: avoid; }
+  }
+}
+
+// -----------------------------------------------------
 // Marketing hero — modern-hero-video (prototype, WWW-3572)
 // -----------------------------------------------------
 // Ported from _feature.scss's .feature-hero2 / .hero2-* (feature-redesign2),
@@ -1328,43 +1366,9 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
     justify-content: center;
     overflow: hidden;
 
-    // Local video: height-primary — fill slot height, width follows aspect ratio
-    > .local-video-embed {
-      height: 100%;
-      width: auto;
-      max-width: 100%;
-      margin: 0;
-      border-radius: 0;
-      overflow: hidden;
-      box-shadow: none;
-      transform: translateZ(0);
-      background: #000;
-      position: relative;
-
-      video {
-        display: block;
-        height: 100%;
-        width: auto;
-        max-width: 100%;
-        object-fit: contain;
-        pointer-events: none;
-
-        &::-webkit-media-controls { display: none !important; }
-        &::-webkit-media-controls-enclosure { display: none !important; }
-      }
-
-      &::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        box-shadow: inset 0 0 0 1px var(--video-frame, #ffffff);
-        pointer-events: none;
-        z-index: 10;
-      }
-    }
-
-    // Vimeo: width/height set by sizeHeroVimeo() in modern-hero-video-scripts.html
-    > .vimeo-embed {
+    // {{< video >}} or {{< vimeo >}}: width/height set by sizeHeroVimeo() in
+    // modern-hero-video-scripts.html
+    > .video-embed {
       flex-shrink: 0;
       position: relative !important;
       padding: 0 !important;
@@ -1383,6 +1387,18 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
         pointer-events: none !important;
       }
 
+      // The site's player: the video fills the box, with no controls or
+      // staff edit link.
+      .video-player,
+      video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        pointer-events: none;
+      }
+      .video-edit { display: none !important; }
+
       &::after {
         content: '';
         position: absolute;
@@ -1393,22 +1409,12 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
       }
     }
 
-    // Plain <video> (local-video shortcode) or video.html's .video-container
-    > video,
-    > .video-container {
+    // A bare <video> written by hand in the page
+    > video {
       height: 100%;
       width: auto;
       max-width: 100%;
       margin: 0;
-    }
-
-    > .video-container video {
-      display: block;
-      height: 100%;
-      width: auto;
-      max-width: 100%;
-      object-fit: contain;
-      pointer-events: none;
     }
 
     // Before/after slider: width set by sizeHeroBeforeAfter() in
@@ -1568,12 +1574,11 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
   }
 }
 
-// In-body Vimeo/local-video embeds on a modern_style page — same hairline
+// In-body video embeds on a modern_style page — same hairline
 // framing as .modern-style's figures, so a marketing page's video content
 // doesn't look inconsistent with the rest of the unified prose system.
 .modern-style {
-  .vimeo-embed,
-  .local-video-embed {
+  .video-embed {
     position: relative;
     margin: 22px 0;
     border: 1px solid var(--rh-border);
@@ -1587,12 +1592,6 @@ $modern-hero-eyebrow-block: $modern-hero-eyebrow-size * $modern-hero-eyebrow-lh 
   .image-accordion {
     --ia-media-radius: 10px;
     --ia-media-frame: var(--rh-border);
-  }
-
-  .local-video-embed video {
-    display: block;
-    width: 100%;
-    height: auto;
   }
 
   // new-label shortcode output, all styles (standard/flag, small, bullet,

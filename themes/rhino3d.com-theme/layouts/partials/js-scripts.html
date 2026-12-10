@@ -105,7 +105,7 @@
 <script type="text/javascript" src="{{ (resources.Get "/script/video-jump.js" | resources.Fingerprint).Permalink }}"></script>
 {{- end -}}
 
-{{/*  Self-hosted video players ({{< s3-video >}}, or {{< vimeo >}} for a video moved to S3); the flag is set by partials/s3-video.html.  */}}
+{{/*  Self-hosted video players ({{< video >}}); the flag is set by partials/s3-video.html.  */}}
 {{- if .Page.Store.Get "has_s3_video" -}}
 <script type="text/javascript" src="{{ (resources.Get "/script/s3-video.js" | resources.Fingerprint).Permalink }}"></script>
 {{- end -}}

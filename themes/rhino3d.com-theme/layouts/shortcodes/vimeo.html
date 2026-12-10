@@ -1,35 +1,32 @@
 {{- /*
-  vimeo.html — Vimeo player. Named form: id (required), autoplay, loop,
-  autopause, texttrack, padding, privacyhash, and name — an optional handle
-  that {{< video-jump video="..." >}} links use to pick this player when a page
-  has more than one video. Each player records its id in the page Store
-  (vimeo_ids: by name, plus "_first") so video-jump can build a no-JS link.
-  A video moved to S3 (listed in data/s3_videos.json, see the s3-video-for-vimeo
-  partial) plays in the shared s3-video player instead, with the same autoplay,
-  loop and texttrack choices (captions default to the page's language).
+  vimeo.html — DEPRECATED. A plain Vimeo player (an iframe), only for a video
+  McNeel doesn't host. Every McNeel video plays from our own storage with
+  {{< video id="..." >}}; each use of this shortcode logs a build warning.
+
+    {{< vimeo id="123456789" >}}
+
+  Required: id (also accepted as the first positional argument).
+  Optional: autoplay, loop, autopause ("1"/"0"), texttrack (default "en"),
+  privacyhash (the h= value of an unlisted video), and name — a handle that
+  {{< video-jump video="..." >}} uses to pick this player when a page has more
+  than one video. The player records its Vimeo URL in the page Store
+  (video_srcs: by name, plus "_first") so video-jump can build a no-JS link.
+  Styles: assets/scss/_shortcodes/_video.scss.
 */ -}}
+{{- warnf "vimeo shortcode is deprecated, use video: %s" .Page.File.Path -}}
 {{- $id := cond .IsNamedParams (.Get "id") (.Get 0) -}}
 {{- $name := cond .IsNamedParams (.Get "name" | default "") "" -}}
-{{- $ids := .Page.Store.Get "vimeo_ids" | default dict -}}
-{{- if not (index $ids "_first") }}{{ $ids = merge $ids (dict "_first" $id) }}{{ end -}}
-{{- with $name }}{{ $ids = merge $ids (dict . $id) }}{{ end -}}
-{{- .Page.Store.Set "vimeo_ids" $ids -}}
-{{- $s3 := partial "s3-video-for-vimeo.html" (dict "id" $id "Page" .Page "texttrack" (cond .IsNamedParams (.Get "texttrack") "")) -}}
-{{ if $s3 }}
-  {{- /* Vimeo's autoplay/loop are "1"/"0"; anything but empty, 0 or false is on. */ -}}
-  {{- $on := dict "autoplay" false "loop" false -}}
-  {{- if .IsNamedParams -}}
-    {{- range slice "autoplay" "loop" -}}
-      {{- if not (in (slice "" "0" "false") (printf "%v" ($.Get .))) }}{{ $on = merge $on (dict . true) }}{{ end -}}
-    {{- end -}}
+{{- $srcs := .Page.Store.Get "video_srcs" | default dict -}}
+{{- $url := printf "https://vimeo.com/%v" $id -}}
+{{- if not (index $srcs "_first") }}{{ $srcs = merge $srcs (dict "_first" $url) }}{{ end -}}
+{{- with $name }}{{ $srcs = merge $srcs (dict . $url) }}{{ end -}}
+{{- .Page.Store.Set "video_srcs" $srcs -}}
+{{- $get := dict "autoplay" "0" "loop" "0" "autopause" "1" "texttrack" "en" -}}
+{{- if .IsNamedParams -}}
+  {{- range $k := slice "autoplay" "loop" "autopause" "texttrack" -}}
+    {{- with $.Get $k }}{{ $get = merge $get (dict $k (string .)) }}{{ end -}}
   {{- end -}}
-    <div class="vimeo-embed vimeo-embed-s3"{{ with $name }} data-video-name="{{ . }}"{{ end }}>
-        {{ partial "s3-video.html" (dict "Page" .Page "id" $s3.folder "texttrack" $s3.texttrack "autoplay" $on.autoplay "loop" $on.loop) }}
-{{ else if .IsNamedParams }}
-    <div class="vimeo-embed"{{ with $name }} data-video-name="{{ . }}"{{ end }} style="padding:{{ if .Get "padding" }}{{ .Get "padding"}}{{ else }}56.25%{{ end }} 0 0 0;position:relative;">
-        <iframe title="video" loading="lazy" src="https://player.vimeo.com/video/{{ $id }}?{{ if .Get "privacyhash" }}h={{ .Get "privacyhash" }}{{end}}&autoplay={{ if .Get "autoplay" }}{{ .Get "autoplay"}}{{ else }}0{{ end }}&loop={{ if .Get "loop" }}{{ .Get "loop"}}{{ else }}0{{ end }}&autopause={{ if .Get "autopause" }}{{ .Get "autopause"}}{{ else }}1{{ end }}&texttrack={{ if .Get "texttrack" }}{{ .Get "texttrack"}}{{ else }}en{{ end }}&muted=1&title=0&byline=0&portrait=0" style="position:absolute;top:0;left:0;width:100%;height:100%;" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>
-{{ else }}
-    <div class="vimeo-embed" style="padding:56.25% 0 0 0;position:relative;">
-        <iframe title="video" loading="lazy" src="https://player.vimeo.com/video/{{ .Get 0 }}?autoplay=0&loop=0&title=0&byline=0&portrait=0" style="position:absolute;top:0;left:0;width:100%;height:100%;" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>
-{{ end }}
+{{- end -}}
+<div class="video-embed video-embed-vimeo"{{ with $name }} data-video-name="{{ . }}"{{ end }}>
+  <iframe title="video" loading="lazy" src="https://player.vimeo.com/video/{{ $id }}?{{ with and .IsNamedParams (.Get "privacyhash") }}h={{ . }}&{{ end }}autoplay={{ $get.autoplay }}&loop={{ $get.loop }}&autopause={{ $get.autopause }}&texttrack={{ $get.texttrack }}&muted=1&title=0&byline=0&portrait=0" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>
 </div>

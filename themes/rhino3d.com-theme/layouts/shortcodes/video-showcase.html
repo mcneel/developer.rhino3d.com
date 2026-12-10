@@ -1,13 +1,13 @@
 {{- /*
   video-showcase — a page of videos laid out like a Vimeo showcase: one player
   with the playing video's title, above a grid of video cards. Picking a card
-  plays it in the player (script/video-showcase.js) and puts ?v=<Vimeo ID> in
+  plays it in the player (script/video-showcase.js) and puts ?v=<video ID> in
   the address, so a link can open the showcase on a given video.
 
-  No params. Wraps {{< video-showcase-item id="VIMEO_ID" title="..." >}}, one per
+  No params. Wraps {{< video-showcase-item id="VIDEO_ID" title="..." >}}, one per
   video, in the order shown; the first plays when the page opens. Each video
-  plays from S3 when listed in data/s3_videos.json (like {{< vimeo >}}), else
-  in Vimeo's player. Pages under content/<lang>/videos/ are generated from the
+  plays from our own storage (like {{< video >}}); one marked vimeo="true" on
+  its item plays in Vimeo's player. Pages under content/<lang>/videos/ are generated from the
   Vimeo showcases by script/utils/vimeo-showcases.py.
 
   Each item records itself on .Scratch "items" while .Inner renders, before

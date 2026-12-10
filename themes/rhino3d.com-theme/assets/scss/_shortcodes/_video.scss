@@ -1,0 +1,27 @@
+// {{< video >}} and {{< vimeo >}}: every video sits in a .video-embed box, which
+// the page styles (feature, guide, modern_style) give the page's frame:
+// corners, border, shadow. The player (.video-player, in _override.scss) is
+// the shared s3-video player.
+
+// The player's own <video> sits flush in the box. The doubled class beats
+// page-wide `video` rules (modern_style frames every content video with
+// margin, border and radius), which would frame it twice.
+.video-embed.video-embed video {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+// A Vimeo player ({{< vimeo >}}, deprecated): a 16:9 box the iframe fills.
+.video-embed-vimeo {
+  position: relative;
+  aspect-ratio: 16 / 9;
+
+  iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+}

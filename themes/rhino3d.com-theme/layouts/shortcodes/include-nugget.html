@@ -31,6 +31,8 @@
       {{- $content = index $b 0 -}}
     {{- end -}}
   {{- end -}}
+{{- /* Players in the nugget were rendered for the source page, which got the script flag; the including page needs it too. */ -}}
+{{- if in $content `class="video-player"` }}{{ $.Page.Store.Set "has_s3_video" true }}{{ end -}}
 {{- /* Relative src/href (not /…, #…, ?… or scheme:…) resolve from the source page's folder. */ -}}
 {{- replaceRE `(src|href)="([^"/#?:][^":]*)"` (printf `${1}="%s${2}"` .RelPermalink) $content | safeHTML -}}
 {{- end -}}

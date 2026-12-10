@@ -1,45 +1,67 @@
 {{- /*
-  s3-video.html — the self-hosted video player: a video in
-  https://www.rhino3d.com/static-media/video/<id>/ (<id>-1080p.mp4, poster
-  <id>.jpg, captions <texttrack>.vtt), with captions drawn over the video by
-  script/s3-video.js. Used by the {{< s3-video >}} shortcode and by
-  {{< vimeo >}} for videos moved off Vimeo (see s3-video-for-vimeo.html).
+  s3-video.html — the site's video player, used by {{< video >}} and
+  {{< video-showcase >}}. A video from the video library lives in
+  https://www.rhino3d.com/static-media/video/<id>/ with fixed names:
+  <id>-1080p.mp4 (always that name, even for a smaller video), the poster
+  <id>.jpg and captions <lang>.vtt. Captions are drawn over the video by
+  script/s3-video.js. A video outside the library plays from an MP4 URL (src).
 
-  Call with a dict: Page (required), id (folder name; empty on /video, where
-  the script takes it from ?video_id=), texttrack (VTT base name, e.g. "en" or
-  "ja"; no captions if empty), autoplay and loop (true/false).
+  Call with a dict:
+    Page       required.
+    id         the video library ID. Builds the MP4, poster and caption URLs.
+               Empty (with no src) on /video, where the script takes the ID
+               from the URL, /video/<id>/.
+    src        an MP4 URL, instead of id: no poster, no captions.
+    texttrack  caption file base name for an id video ("en", "ja"); default
+               the page's language (s3-video-track-name.html). English follows
+               as a second track, which the script switches to when the first
+               file doesn't exist.
+    autoplay   true: muted, looping, plays inline (required for autoplay on
+               iOS Safari; browsers block autoplay with sound).
+    loop, muted  true/false.
+    controls   false hides the controls (default true).
   A page with many players can set [page_options] video_preload = "none" so
   nothing loads until a video is played (default "metadata").
-
-  2023-11-13, Brian G
-  Autoplay of video requires:
-    `muted` setting because videos that make noise are not allowed to auto play
-    `playsinline` to work on mobile Safari on iOS
 */ -}}
 {{- $id := .id | default "" -}}
 {{- $dir := partial "s3-video-dir.html" $id -}}
+{{- $src := .src | default "" -}}
+{{- $fromURL := and (not $id) (not $src) -}}
+{{- $poster := "" -}}
+{{- $tracks := slice -}}
+{{- if $id -}}
+  {{- $src = printf "%s%s-1080p.mp4" $dir $id -}}
+  {{- $poster = printf "%s%s.jpg" $dir $id -}}
+{{- end -}}
+{{- if or $id $fromURL -}}
+  {{- $first := .texttrack | default (partial "s3-video-track-name.html" .Page.Language.Lang) -}}
+  {{- $tracks = slice $first -}}
+  {{- if ne $first "en" }}{{ $tracks = $tracks | append "en" }}{{ end -}}
+{{- end -}}
+{{- $controls := true -}}
+{{- if isset . "controls" }}{{ $controls = .controls }}{{ end -}}
 {{- .Page.Store.Set "has_s3_video" true -}}
-<div class="video-player"{{ if not $id }} data-video-id-from-query data-texttrack-lang="{{ partial "s3-video-track-name.html" .Page.Language.Lang }}"{{ end }}>
+<div class="video-player"{{ if $fromURL }} data-video-id-from-query{{ end }}>
     <div class="caption-locator">
         <center>
         <span class="rma-caption" style="display:none;"></span>
     </center>
     </div>
+    {{- if or $id $fromURL }}{{ partial "s3-video-overlay.html" (dict "Page" .Page "id" $id) }}{{ end }}
     <video
-      controls
-      {{ if .autoplay }}autoplay loop playsinline muted{{ else if .loop }}loop{{ end }}
+      {{ if $controls }}controls{{ end }}
+      {{ if .autoplay }}autoplay loop playsinline muted{{ else }}{{ if .loop }}loop{{ end }} {{ if .muted }}muted{{ end }}{{ end }}
       preload="{{ .Page.Params.page_options.video_preload | default "metadata" }}"
-      style="width:100%"
-      poster="{{ $dir }}{{ $id }}.jpg"
+      {{ with $poster }}poster="{{ . }}"{{ end }}
       >
-        <source src="{{ $dir }}{{ $id }}-1080p.mp4" type="video/mp4" />
-        {{ with .texttrack }}
+        <source {{ with $src }}src="{{ . }}" {{ end }}type="video/mp4" />
+        {{- range $i, $lang := $tracks }}
         <track
         kind="metadata"
-        srclang="{{ $.Page.Language.Lang }}"
-        src="{{ $dir }}{{ . }}.vtt"
-        default
+        srclang="{{ $lang }}"
+        {{ if $id }}src="{{ $dir }}{{ $lang }}.vtt"{{ end }}
+        {{ if eq $i 0 }}default{{ end }}
         />
-        {{ end }}
+        {{- end }}
     </video>
 </div>

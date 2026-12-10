@@ -340,3 +340,15 @@ other = "Iniciar sesión"
 other = "Cerrar"
 [what-youll-learn]
 other = "Lo que aprenderá"
+
+[code-copy]
+other = "Copiar código al portapapeles"
+
+[code-expand]
+other = "Mostrar código en pantalla completa"
+
+[code-close]
+other = "Cerrar pantalla completa"
+
+[redirect-moved]
+other = "Esta página se ha trasladado a"

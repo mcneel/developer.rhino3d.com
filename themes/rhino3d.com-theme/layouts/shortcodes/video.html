@@ -1,24 +1,64 @@
-<div class="video-container">
-    <video 
-        {{ if not (eq (.Get "controls") "false") }}controls{{ end }} 
-        {{ with .Get "autoplay" }}autoplay{{ end }} 
-        {{ with .Get "loop" }}loop{{ end }} 
-        {{ with .Get "muted" }}muted{{ end }}>
-        <source src="{{ .Get "src" }}" type="video/{{ .Get "type" }}">
-        Your browser does not support the video tag.
-    </video>
-</div>
+{{- /*
+  video.html — plays a McNeel video from our own storage. The one shortcode for
+  every video on the site; {{< vimeo >}} is only for videos McNeel doesn't host.
 
-<style>
-.video-container {
-    position: relative;
-    width: 100%;
-    max-width: 800px;
-    margin: auto;
-    overflow: hidden;
-}
-.video-container video {
-    width: 100%;
-    height: auto;
-}
-</style>
+    {{< video id="1244443131" >}}
+    {{< video id="1244443131" autoplay="true" loop="true" >}}
+    {{< video src="clip.mp4" controls="false" autoplay="true" loop="true" >}}
+
+  Pass id or src (one is required):
+    id         a video library ID: the folder name in
+               https://www.rhino3d.com/static-media/video/<id>/, which holds
+               <id>-1080p.mp4, the poster <id>.jpg and captions <lang>.vtt. The
+               URLs are built from the ID; no data file.
+    src        an MP4 for a video outside the library: a full URL, a site path
+               ("/...") or a file in this page's folder (a page bundle).
+    from_url   "true" on the /video page: plays the video whose ID is in the
+               address, /video/<id>/ (instead of id or src).
+
+  Optional arguments:
+    texttrack  captions for an id video: the caption file name ("en", "ja").
+               Default: the page's language, then English if that file doesn't
+               exist. Ignored with src.
+    autoplay   "true" to play on load: muted, looping, inline. An autoplaying
+               loop usually also wants controls="false".
+    loop       "true" to loop.
+    muted      "true" to start muted.
+    controls   "false" to hide the controls (default shown).
+    type       accepted for old pages (type="mp4"); the file is played as MP4.
+    name       a handle that {{< video-jump video="..." >}} uses to pick this
+               player when the page has more than one video.
+
+  Autoplay, loop, muted and controls take "true"/"false" (or 1/0); an empty or
+  false value is off. The player is partials/s3-video.html. Each player records
+  its file in the page Store (video_srcs: by name, plus "_first") so video-jump
+  can build a link that works without JavaScript.
+*/ -}}
+{{- if not .IsNamedParams -}}
+  {{- errorf "video: use named params, e.g. {{< video id=\"123\" >}} (%s)" .Position -}}
+{{- end -}}
+{{- $id := .Get "id" | default "" | string -}}
+{{- $src := .Get "src" | default "" -}}
+{{- $fromURL := partial "video-flag.html" (.Get "from_url" | default "") -}}
+{{- if not (or $id $src $fromURL) -}}
+  {{- errorf "video: id or src is required (%s)" .Position -}}
+{{- end -}}
+{{- $name := .Get "name" | default "" -}}
+{{- if and $src (not (findRE `^(https?:)?//|^/` $src)) -}}
+  {{- /* A file in the page's folder (page bundle). File.Dir uses backslashes on Windows. */ -}}
+  {{- $src = printf "/%s/%s%s" .Page.Language.Lang (replace .Page.File.Dir "\\" "/") $src -}}
+{{- end -}}
+{{- $url := cond (ne $id "") (printf "%s%s-1080p.mp4" (partial "s3-video-dir.html" $id) $id) $src -}}
+{{- $srcs := .Page.Store.Get "video_srcs" | default dict -}}
+{{- if and $url (not (index $srcs "_first")) }}{{ $srcs = merge $srcs (dict "_first" $url) }}{{ end -}}
+{{- if and $url $name }}{{ $srcs = merge $srcs (dict $name $url) }}{{ end -}}
+{{- .Page.Store.Set "video_srcs" $srcs -}}
+{{- $texttrack := cond (ne $id "") (.Get "texttrack" | default "") "" -}}
+{{- $controls := not (in (slice "false" "0") (lower (printf "%v" (.Get "controls" | default "")))) -}}
+<div class="video-embed{{ if $src }} video-embed-file{{ end }}"{{ with $name }} data-video-name="{{ . }}"{{ end }}>
+  {{ partial "s3-video.html" (dict "Page" .Page "id" $id "src" $src "texttrack" $texttrack
+      "autoplay" (partial "video-flag.html" (.Get "autoplay" | default ""))
+      "loop" (partial "video-flag.html" (.Get "loop" | default ""))
+      "muted" (partial "video-flag.html" (.Get "muted" | default ""))
+      "controls" $controls) }}
+</div>

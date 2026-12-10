@@ -19,7 +19,7 @@ A growing collection of recorded events, internal presentations, and tutorials c
 
 by Brian Gillespie.  Recorded October 20th, 2016.
 
-{{< vimeo 188730450 >}}
+{{< video id="188730450" >}}
 
 <br/>
 
