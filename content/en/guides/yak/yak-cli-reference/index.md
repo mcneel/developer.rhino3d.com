@@ -212,15 +212,15 @@ New owners must be registered on the server before they can be added to a packag
 The `yak` CLI is available as a standalone executable for use in environments where Rhino isn't installed, such as on automated build machines.
 
 <details open>
-<summary>.NET 10 (v0.19.1)</summary>
+<summary>.NET 10 (v0.20.0)</summary>
 
-* https://files.mcneel.com/yak/tools/0.19.1/linux-arm64/yak
-* https://files.mcneel.com/yak/tools/0.19.1/linux-x64/yak
-* https://files.mcneel.com/yak/tools/0.19.1/osx-arm64/yak
-* https://files.mcneel.com/yak/tools/0.19.1/osx-universal/yak
-* https://files.mcneel.com/yak/tools/0.19.1/osx-x64/yak
-* https://files.mcneel.com/yak/tools/0.19.1/win-arm64/yak.exe
-* https://files.mcneel.com/yak/tools/0.19.1/win-x64/yak.exe
+* https://files.mcneel.com/yak/tools/0.20.0/linux-arm64/yak.tar.gz
+* https://files.mcneel.com/yak/tools/0.20.0/linux-x64/yak.tar.gz
+* https://files.mcneel.com/yak/tools/0.20.0/osx-arm64/yak.zip
+* https://files.mcneel.com/yak/tools/0.20.0/osx-universal/yak.zip
+* https://files.mcneel.com/yak/tools/0.20.0/osx-x64/yak.zip
+* https://files.mcneel.com/yak/tools/0.20.0/win-arm64/yak.exe
+* https://files.mcneel.com/yak/tools/0.20.0/win-x64/yak.exe
 
 </details>
 
