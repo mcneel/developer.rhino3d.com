@@ -113,7 +113,7 @@ In production, Rhino.Compute runs as a service on a cloud instance. On any cloud
 Rhino.Compute serves plain HTTP on port 5000, and every request carries your `RHINO_COMPUTE_KEY`. Anyone who can read that traffic can use your server, and your core-hour billing pays for it. Open port 5000 only to the IP addresses of your own clients, or close it and use [HTTPS](#https) instead.
 {{< /call-out >}}
 
-Core-hour billing charges for every core of the instance while Rhino.Compute is running. Pick an instance size that fits your work, and stop the instance when you are not using it.
+Core-hour billing charges for every core of the instance while Rhino is running. Rhino starts with the first request and stops after an hour without requests. Pick an instance size that fits your work.
 
 #### AWS EC2
 
@@ -213,7 +213,8 @@ If you are on a VM or Production Environment, switch to root first: `sudo -s`
 
     ```bash
     cp /etc/rhino-compute/environment.example /etc/rhino-compute/environment
-    chmod 600 /etc/rhino-compute/environment # only root can read your token
+    chown root:rhino-compute /etc/rhino-compute/environment
+    chmod 640 /etc/rhino-compute/environment # only root and the rhino-compute service can read your token
     nano /etc/rhino-compute/environment
 
     # control + x, y, enter to save the file and exit nano
@@ -267,7 +268,8 @@ Install additional dependencies if you are running AmazonLinux in a container:
 
     ```bash
     cp /etc/rhino-compute/environment.example /etc/rhino-compute/environment
-    chmod 600 /etc/rhino-compute/environment # only root can read your token
+    chown root:rhino-compute /etc/rhino-compute/environment
+    chmod 640 /etc/rhino-compute/environment # only root and the rhino-compute service can read your token
     nano /etc/rhino-compute/environment
 
     # control + x, y, enter to save the file and exit nano
