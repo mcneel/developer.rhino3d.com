@@ -139,8 +139,8 @@ The product is delivered as an AMI **plus a CloudFormation template** that creat
 |:---|:---|
 | `RhinoEmail` | The email address of your Rhino account. |
 | `RhinoApiKey` | A secret key of your choosing. Every request to the server must include this value in the `RhinoComputeKey` HTTP header; requests without it are rejected. Treat it like a password. |
-| `RhinoToken` | The token from your Rhino account that licenses the instance. See [Prerequisites](#prerequisites). |
-| `RhinoComputeUserPassword` | The password for the local Windows account that runs Rhino.Compute. Must be at least 16 characters and meet Windows complexity requirements (mixed case, digits, symbols). It is not echoed back anywhere; store it in your password manager. |
+| `RhinoToken` | Your **Marketplace Billing** token, which licenses the instance. See [Generating your Marketplace Billing token](#generating-your-marketplace-billing-token). A Core-Hour Billing token (used for Rhino.Compute outside AWS Marketplace) will not work here, and Rhino.Compute will fail to start. |
+| `RhinoComputeUserPassword` | A **new** password that you create here. It is not an existing Rhino, McNeel, or AWS password. The launch creates a local Windows user named `RhinoComputeUser` on the instance, and Rhino.Compute runs as that user; the value you enter becomes its password. Use at least 16 characters with lowercase, uppercase, a digit, and a symbol. It is not echoed back anywhere, so store it in your password manager. You only need it if you later sign in to the instance as `RhinoComputeUser`, for example to install plug-ins. |
 | `InstanceType` | The EC2 instance type. Currently `t3.xlarge` (4 vCPUs, 16 GB RAM) is the only supported option. |
 | `VpcId` | The VPC to deploy into. |
 | `SubnetId` | A subnet in that VPC with outbound internet access. |
