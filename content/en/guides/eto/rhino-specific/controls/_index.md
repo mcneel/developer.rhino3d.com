@@ -558,7 +558,7 @@ Content = new RhinoPanelTableLayout
 
 ### ViewportControl {#viewportcontrol}
 
-A live Rhino viewport you can put in a form or dialog. It shows the active document, and users can rotate, pan and zoom it. It has no size of its own, so give it one. On Mac it stays blank inside an `EtoCollapsibleSectionHolder`, so the sample opens it in a window of its own.
+A live Rhino viewport you can put in a form or dialog. It shows the active document, and users can rotate, pan and zoom it. It has no size of its own, so set the `ClientSize` of the window. On Mac it stays blank inside an `EtoCollapsibleSectionHolder`, so the sample opens it in a window of its own.
 
 ```cs
 using Eto.Drawing;
@@ -572,7 +572,8 @@ var form = new Form
   Title = "ViewportControl",
   Padding = RhinoLayout.Padding(RhinoLayout.PaddingType.Dialog),
   Resizable = true,
-  Content = new ViewportControl { Size = new Size(320, 240) },
+  ClientSize = new Size(340, 260),
+  Content = new ViewportControl(),
 };
 form.UseRhinoStyle();
 form.Show(RhinoDoc.ActiveDoc);
