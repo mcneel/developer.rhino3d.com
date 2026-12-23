@@ -15,7 +15,7 @@ thumbnail = ""
 tags = ["rhino", "ai", "rhinomcp", "mcp"]
 
 [admin]
-TODO = ""
+TODO = "If RH-101793 is fixed, move Claude Desktop and Gemini CLI into the main list under Pick an AI assistant. Add descriptions for Hermes and Pi."
 origin = "https://github.com/mcneel/RhinoAI/tree/main/docs/content/docs/getting-started/_index.md"
 picky_sisters = ""
 state = ""
@@ -43,17 +43,18 @@ meta = ["10 min", "Rhino 8 for Windows / Mac", "Beginner"]
 This guide assumes you have [Rhino 3D](https://www.rhino3d.com/download/) already installed and licensed.
 {{< /call-out >}}
 
-Run Rhino through an existing AI assitant thru the **RhinoMCP server**.  The AI assistant you already work in can drive Rhino and Grasshopper from whichever *surface* fits your setup: a terminal, a desktop app, or your code editor.
+Run Rhino from an existing AI assistant through the **RhinoMCP server**.  The AI assistant you already work in can drive Rhino and Grasshopper from whichever *surface* fits your setup: a terminal, a desktop app, or your code editor.
 
 The RhinoMCP server requires a separate AI client and some setup, but moving the AI outside the Rhino window turns it from an in-canvas assistant into an *autonomous director*. It keeps your viewport clean, stays alive if Rhino crashes, and can coordinate Rhino alongside the rest of the tools on your computer.
 
-Run the `MCPConnect` command, and Rhino becomes a Model Context Protocol (MCP) tool server.
+Run the `MCPConnect` command to make Rhino a Model Context Protocol (MCP) tool server. In Rhino 9.3 and later, the command opens the **Connections** tab in the AI options, where you start the Rhino MCP server and add Rhino to the AI applications on your computer. See [Rhino MCP Server Connections](../rhino-mcp-server/). In earlier versions, the command shows the entry that your AI application needs.
 
 | Surface | MCP-Compatible Clients |
 | :-- | :-- |
 | *Terminal* | [Anthropic Claude Code CLI](https://claude.ai/code) (`claude`), [OpenAI Codex CLI](https://github.com/openai/codex) (`codex`), [Google Antigravity CLI](https://antigravity.google) (`agy`), [xAI Grok Build CLI](https://x.ai/build) (`grok`), [Block Goose CLI](https://block.github.io/goose/) (`goose`), [Cognition Devin CLI](https://cli.devin.ai) (`devin`) |
 | *Desktop* | [Claude Desktop](https://claude.ai/download), [ChatGPT Desktop](https://chatgpt.com), [Antigravity App](https://antigravity.google), [Goose Desktop](https://block.github.io/goose/), [LM Studio](https://lmstudio.ai) |
 | *IDE* | [VS Code](https://code.visualstudio.com/), [Antigravity IDE](https://antigravity.google), [Cursor](https://cursor.com), [Devin Desktop](https://devin.ai/desktop) (formerly Windsurf), [Zed](https://zed.dev) |
+| *Web browser* | Normally cannot connect. An AI that you only use in a web browser does not reach MCP servers on your computer. |
 
 * **Quickest start** - in Claude Desktop, install the connector, and it sets up the Rhino plugin for you.
 * **Rhino on demand** - the assistant can start, close, and restart Rhino, and open, save, and switch between files.
@@ -68,28 +69,42 @@ In about ten minutes you'll have your AI assistant making geometry in your Rhino
 
 Any AI assistant that speaks the [Model Context Protocol](https://modelcontextprotocol.io) can drive Rhino & Grasshopper. *Choose one of the AI assistants below to continue.*
 
-- [**Claude Desktop**](../connector/) — A friendly chat app from Anthropic. _Easiest to install and use._
+Rhino 9.3 can add itself to these applications for you, from the **Connections** tab:
+
 - [**Claude Code**](../cc-plugin/) — A terminal-based (CLI) assistant that feels more like coding than chat.
-- [**GitHub Copilot**](../copilot/) — GitHub's AI assistant inside VS Code. Switch to Agent mode and point it to the Rhino MCP router.
-- [**OpenAI Codex**](../codex/) — OpenAI's terminal-based assistant (CLI). Point its MCP config at the Rhino MCP router and go.
+- [**Codex**](../codex/) — OpenAI's terminal-based assistant (CLI).
+- [**Antigravity**](../rhino-mcp-server/#external-agents) — Google's assistant.
+- [**Hermes**](../rhino-mcp-server/#external-agents)
+- [**VS Code**](../copilot/) — GitHub Copilot, the AI assistant inside VS Code. Switch to Agent mode.
+- [**LM Studio**](../lm-studio/) — Run an open-weight model on your own machine and drive Rhino & Grasshopper without Internet.
+- [**Pi**](../rhino-mcp-server/#external-agents)
+
+These two have their own setup:
+
+- [**Claude Desktop**](../connector/) — A friendly chat app from Anthropic. Install the connector.
 - [**Gemini CLI**](../gemini/) — Google's open-source terminal assistant (CLI). Drop the Rhino MCP router into its MCP config.
-- [**Local LLM**](../lm-studio/) — Run an open-weight model on your own machine and drive Rhino & Grasshopper without Internet.
 
 {{< call-out info >}}
-**Other MCP clients work, too.** [Cursor](https://cursor.com) and other MCP-capable assistants can point at the same Rhino MCP router.
+**Other MCP clients work, too.** [Cursor](https://cursor.com) and other MCP-capable assistants can point at the same Rhino MCP router. See [Rhino MCP Server Connections](../rhino-mcp-server/).
 {{< /call-out >}}
 
 ## Workflow ideas
 
 Once your assistant is connected, try one of these. Each one starts with a single prompt. Keep the conversation going after the first result: "make it taller," "try it in red," or "space them 1.5m apart" all work.
 
+- [**Model from an image**](#model-from-an-image) - paste a photo into your assistant and have it build the geometry in Rhino.
+- [**Build a Grasshopper definition**](#build-a-grasshopper-definition) - have the assistant place and wire up Grasshopper components, using a mix of components and scripts.
+- [**Generate variations**](#generate-variations) - sweep across size, position, color, or count without building each variant by hand.
+- [**Inspect and report**](#inspect-and-report) - ask questions about an existing document and get a structured answer back.
+- [**Assign objects to layers**](#assign-objects-to-layers) - one prompt sorts every object in a file onto an appropriate layer.
+
 ### Model from an image
 
-Paste a photo into your AI assistant and have it build the geometry in Rhino.
-
-{{< div style="width:100%" >}}
-{{< figure class="figure-no-margins" src="kettle.jpg" caption="Reference image." caption-align="center" no-back=true >}}
+{{< div class="float_right" style="padding:8px 0 16px 28px" >}}
+{{< figure class="figure-no-margins" src="kettle.jpg" caption="Reference image." caption-align="center" no-back=true width="160px" >}}
 {{< /div >}}
+
+Paste a photo into your AI assistant and have it build the geometry in Rhino.
 
 {{< call-out tip "Prompt" >}}
 ```text
@@ -98,10 +113,6 @@ Model this image in Rhino
 {{< /call-out >}}
 
 The assistant creates the object in Rhino. It won't be exact, but it should capture the general form of the photo.
-
-{{< div style="width:100%" >}}
-{{< figure class="figure-no-margins" src="ai-kettle.png" caption="The AI-modeled kettle." caption-align="center" no-back=true >}}
-{{< /div >}}
 
 ### Build a Grasshopper definition
 
@@ -116,7 +127,7 @@ Create a Grasshopper script that generates a twisty tower.
 The assistant opens Grasshopper, places the components, connects them, and solves the canvas. The first attempt often fails; the assistant checks the canvas and iterates until it works. When it's done, move the sliders and watch the tower update in Rhino.
 
 {{< div style="width:100%" >}}
-{{< figure class="figure-no-margins" src="twisty-tower-gh.png" caption="A twisty tower definition built from one prompt." caption-align="center" no-back=true >}}
+{{< figure class="figure-no-margins" src="twisty-tower-build.gif" caption="A twisty tower definition being placed and wired." caption-align="center" no-back=true >}}
 {{< /div >}}
 
 ### Generate variations
